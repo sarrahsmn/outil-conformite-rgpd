@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "champ.schema.json",
+  "title": "Champ",
+  "description": "Valeur d'un champ métier avec son statut et sa provenance. Un champ vide est « manquant » ; « non_applicable » exige une justification.",
+  "type": "object",
+  "required": ["valeur", "statut", "sources"],
+  "properties": {
+    "valeur": {"description": "Valeur saisie ; null si manquant ou non applicable.", "type": ["string", "number", "boolean", "array", "null"]},
+    "statut": {"enum": ["renseigne", "manquant", "non_applicable"]},
+    "justification": {"type": ["string", "null"], "description": "Obligatoire si statut = non_applicable."},
+    "origine": {"type": "string", "description": "saisie_humaine, generateur_regles ; agent_ia est réservé à la phase 2."},
+    "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}}
+  },
+  "allOf": [
+    {"if": {"properties": {"statut": {"const": "non_applicable"}}}, "then": {"required": ["justification"], "properties": {"justification": {"type": "string", "minLength": 1}, "valeur": {"type": "null"}}}},
+    {"if": {"properties": {"statut": {"const": "manquant"}}}, "then": {"properties": {"valeur": {"type": "null"}}}}
+  ],
+  "$defs": {
+    "source": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {"enum": ["document", "saisie_directe"]},
+        "ref_id": {"type": ["string", "null"], "description": "Identifiant du document de la GED (doc-0001) si type = document."},
+        "localisation": {"type": ["string", "null"], "description": "Page, article, paragraphe…"},
+        "extrait": {"type": ["string", "null"], "description": "Origine de l'information si saisie directe."},
+        "ajoute_le": {"type": "string", "format": "date-time"}
+      }
+    }
+  }
+}

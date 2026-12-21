@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titre %}Journal{% endblock %}
+{% block fil %}<a href="/admin">Administration</a> › Journal{% endblock %}
+{% block contenu %}
+<h1>Journal des événements</h1>
+<p class="discret">Connexions, refus de connexion, créations, modifications, validations, exports et téléchargements. {{ total }} événement(s).</p>
+<form class="barre-filtres" method="get">
+  <select name="action"><option value="">Toutes les actions</option>{% for a in actions %}<option value="{{ a }}" {{ 'selected' if f.get('action') == a }}>{{ a|replace('_', ' ') }}</option>{% endfor %}</select>
+  <select name="par"><option value="">Toutes les personnes</option>{% for p in utilisateurs %}<option value="{{ p.id }}" {{ 'selected' if f.get('par') == p.id }}>{{ p.nom_affiche }}</option>{% endfor %}</select>
+  <input type="text" name="objet" value="{{ f.get('objet', '') }}" placeholder="Identifiant d'objet"><button class="bouton secondaire petit">Filtrer</button></form>
+<table class="tableau"><thead><tr><th>Date</th><th>Personne</th><th>Action</th><th>Objet</th><th>Détail</th></tr></thead><tbody>
+{% for e in evts %}<tr><td>{{ e.le|date }}</td><td>{{ nom(e.par) or '—' }}</td><td>{{ e.action|replace('_', ' ') }}</td><td>{{ e.objet_type or '' }} {{ e.objet_id or '' }}</td><td class="discret">{{ e.detail or '' }}{% if e.changements %} {{ e.changements|length }} champ(s) modifié(s){% endif %}</td></tr>{% endfor %}
+</tbody></table>
+<p>{% if page > 1 %}<a href="?{% for k, v in f.items() if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endfor %}page={{ page - 1 }}">← Précédent</a>{% endif %} {% if page * 100 < total %}<a href="?{% for k, v in f.items() if k != 'page' %}{{ k }}={{ v|urlencode }}&{% endfor %}page={{ page + 1 }}">Suivant →</a>{% endif %}</p>
+{% endblock %}

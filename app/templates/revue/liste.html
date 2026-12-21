@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titre %}Revue du prototype{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>Revue du prototype</h1><div class="sous-titre">Observations déposées depuis le bouton « ✍ Observation » présent sur chaque page. Mode temporaire, désactivable (MODE_REVUE=0) et absent en production.</div></div>
+<div class="actions">{% for fmt in ['xlsx', 'pdf', 'json'] %}<a class="bouton secondaire petit" href="/revue/export/{{ fmt }}?{% for k, v in f.items() %}{{ k }}={{ v|urlencode }}&{% endfor %}">{{ {'xlsx': 'Excel', 'pdf': 'PDF', 'json': 'JSON'}[fmt] }}</a> {% endfor %}</div></div>
+<form class="barre-filtres" method="get">
+  <select name="module"><option value="">Tous les modules</option>{% for k, v in MODULES.items() %}<option value="{{ k }}" {{ 'selected' if f.get('module') == k }}>{{ v }}</option>{% endfor %}</select>
+  <select name="type"><option value="">Tous les types</option>{% for k, v in TYPES.items() %}<option value="{{ k }}" {{ 'selected' if f.get('type') == k }}>{{ v }}</option>{% endfor %}</select>
+  <select name="priorite"><option value="">Toutes priorités</option>{% for k, v in PRIORITES.items() %}<option value="{{ k }}" {{ 'selected' if f.get('priorite') == k }}>{{ v }}</option>{% endfor %}</select>
+  <select name="statut"><option value="">Tous les statuts</option>{% for k, v in STATUTS.items() %}<option value="{{ k }}" {{ 'selected' if f.get('statut') == k }}>{{ v }}</option>{% endfor %}</select>
+  <button class="bouton secondaire petit">Filtrer</button></form>
+{% for o in obs %}
+<div class="carte" id="obs-{{ o.id }}">
+  <div class="discret">N° {{ o.id }} · {{ o.cree_le|date }} · {{ nom(o.auteur_id) }} · {{ MODULES.get(o.module, o.module or 'Module non identifié') }} · <a href="{{ o.page }}">{{ o.titre_page or o.page }}</a></div>
+  {% if o.element %}<div><strong>Élément :</strong> {{ o.element }}</div>{% endif %}
+  <div><span class="pastille">{{ TYPES.get(o.type, o.type) }}</span> <span class="pastille {{ 'retard' if o.priorite == 'haute' }}">{{ PRIORITES.get(o.priorite) }}</span> <span class="pastille {{ 'termine' if o.statut == 'traitee' else '' }}">{{ STATUTS.get(o.statut) }}</span></div>
+  <p>{{ o.texte|nl2br }}</p>
+  {% if o.reponse %}<div class="alerte info"><strong>Réponse :</strong> {{ o.reponse|nl2br }}</div>{% endif %}
+  {% if peut_traiter %}<details><summary>Traiter</summary><form method="post" action="/revue/observations/{{ o.id }}" class="formulaire"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <select name="statut">{% for k, v in STATUTS.items() %}<option value="{{ k }}" {{ 'selected' if o.statut == k }}>{{ v }}</option>{% endfor %}</select>
+    <textarea name="reponse" rows="2" placeholder="Réponse ou suite donnée">{{ o.reponse or '' }}</textarea><button class="bouton petit">Enregistrer</button></form></details>{% endif %}
+</div>
+{% else %}<p class="vide">Aucune observation.</p>{% endfor %}
+{% endblock %}

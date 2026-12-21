@@ -1,0 +1,20 @@
+{# Mode revue : bouton flottant et panneau de dépôt d'observation. Retirable sans effet sur l'application. #}
+<button type="button" class="mode-revue-bouton pas-imprimer" id="revue-ouvrir" title="Déposer une observation sur cette page">✍ Observation</button>
+<div class="revue-panneau pas-imprimer" id="revue-panneau" hidden>
+  <h3>Observation sur cette page</h3>
+  <p class="discret" id="revue-contexte"></p>
+  <form method="post" action="/revue/observations" id="revue-form" class="formulaire">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="page" id="revue-page"><input type="hidden" name="titre_page" id="revue-titre"><input type="hidden" name="module" id="revue-module">
+    <label>Élément ou fonctionnalité concerné<input type="text" name="element" id="revue-element" placeholder="Cliquez « Pointer un élément » ou décrivez-le"></label>
+    <button type="button" class="bouton secondaire petit" id="revue-pointer">Pointer un élément</button>
+    <div class="grille grille-2">
+      <label>Type<select name="type"><option value="anomalie">Anomalie</option><option value="suggestion">Suggestion d'amélioration</option><option value="question">Question</option><option value="ergonomie">Ergonomie</option><option value="metier">Règle ou besoin métier</option><option value="autre" selected>Autre</option></select></label>
+      <label>Priorité<select name="priorite"><option value="basse">Basse</option><option value="normale" selected>Normale</option><option value="haute">Haute</option></select></label>
+    </div>
+    <label>Observation<textarea name="texte" rows="4" required></textarea></label>
+    <button class="bouton petit">Enregistrer</button> <button type="button" class="bouton secondaire petit" id="revue-fermer">Fermer</button>
+    <span id="revue-ok" class="discret" hidden>Observation enregistrée.</span>
+  </form>
+</div>
+<script src="/static/js/revue.js"></script>

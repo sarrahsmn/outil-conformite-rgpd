@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block titre %}Modifier – {{ obj.intitule }}{% endblock %}
+{% block fil %}<a href="/elements/{{ t.code }}">{{ t.libelle_pluriel }}</a> › <a href="/elements/{{ t.code }}/{{ obj.id }}">{{ obj.id }}</a> › Modifier{% endblock %}
+{% block contenu %}
+<form method="post" id="form-element" class="formulaire">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="revision" value="{{ obj.revision }}">
+<div class="entete-page">
+  <h1>Modifier : {{ obj.intitule }}</h1>
+  <div class="actions"><button class="bouton">Enregistrer</button> <a class="bouton secondaire" href="/elements/{{ t.code }}/{{ obj.id }}">Annuler</a></div>
+</div>
+{% if obj.etat_validation == 'valide' %}<div class="alerte info">La version {{ obj.version }} est validée. Enregistrer une modification ouvrira la version {{ obj.version + 1 }} en brouillon ; la version validée reste consultable.</div>{% endif %}
+<div class="alerte info">Ne renseignez que ce que vous savez. Un champ laissé vide reste « Manquant ». « Non applicable » exige une justification.</div>
+
+<div class="carte">
+  <h2>Généralités</h2>
+  <label>Intitulé<input type="text" name="intitule" value="{{ obj.intitule }}" required maxlength="300"></label>
+  <div class="grille grille-3">
+    {% if statuts %}<label>Statut<select name="statut_id"><option value="">—</option>{% for s in statuts %}<option value="{{ s.id }}" {{ 'selected' if s.id == obj.statut_id }}>{{ s.libelle }}</option>{% endfor %}</select></label>{% endif %}
+    <label>Responsable<select name="responsable_id"><option value="">—</option>{% for p in utilisateurs %}<option value="{{ p.id }}" {{ 'selected' if p.id == obj.responsable_id }}>{{ p.nom_affiche }}</option>{% endfor %}</select></label>
+    <label>Confidentialité<select name="confidentialite">{% for k, lib in CONFIDENTIALITE.items() %}<option value="{{ k }}" {{ 'selected' if k == obj.confidentialite }}>{{ lib }}</option>{% endfor %}</select></label>
+  </div>
+  <label>Personnes autorisées (si confidentiel)<select name="acces_ids" multiple size="4">{% for p in utilisateurs %}<option value="{{ p.id }}" {{ 'selected' if p.id in obj.acces_ids }}>{{ p.nom_affiche }}</option>{% endfor %}</select></label>
+</div>
+
+<div class="carte">
+  <h2>Informations</h2>
+  {% for f in champs %}{% set d = f.d %}{% set c = f.c %}{% set k = d.cle %}
+  <div class="champ-form">
+    <label class="titre" for="v__{{ k }}">{{ d.libelle }}{% if d.reference %} <span class="ref">{{ d.reference }}</span>{% endif %}</label>
+    {% if d.aide %}<div class="aide">{{ d.aide }}</div>{% endif %}
+    {% set v = c.valeur %}
+    {% if d.type == 'texte_long' %}<textarea id="v__{{ k }}" name="v__{{ k }}" rows="3">{{ v or '' }}</textarea>
+    {% elif d.type == 'texte_court' %}<input type="text" id="v__{{ k }}" name="v__{{ k }}" value="{{ v or '' }}">
+    {% elif d.type == 'date' %}<input type="date" id="v__{{ k }}" name="v__{{ k }}" value="{{ v or '' }}">
+    {% elif d.type == 'nombre' %}<input type="text" inputmode="decimal" id="v__{{ k }}" name="v__{{ k }}" value="{{ v if v is not none else '' }}">
+    {% elif d.type == 'booleen' %}<select id="v__{{ k }}" name="v__{{ k }}"><option value="">— Non renseigné —</option><option value="oui" {{ 'selected' if v == true }}>Oui</option><option value="non" {{ 'selected' if v == false }}>Non</option></select>
+    {% elif d.type in ('liste', 'referentiel') %}<select id="v__{{ k }}" name="v__{{ k }}"><option value="">— Non renseigné —</option>{% for oid, olib in f.options %}<option value="{{ oid }}" {{ 'selected' if oid == v }}>{{ olib }}</option>{% endfor %}</select>
+      {% if d.type == 'referentiel' and not f.options %}<div class="aide">Le référentiel « {{ d.referentiel }} » est vide : complétez-le dans <a href="/referentiels/{{ d.referentiel }}">Référentiels</a>.</div>{% endif %}
+    {% elif d.type in ('liste_multiple', 'referentiel_multiple', 'lien') %}
+      <select id="v__{{ k }}" name="v__{{ k }}" multiple size="{{ [[f.options|length, 3]|max, 8]|min }}">{% for oid, olib in f.options %}<option value="{{ oid }}" {{ 'selected' if v and oid in v }}>{{ olib }}</option>{% endfor %}</select>
+      {% if not f.options %}<div class="aide">Aucun choix disponible{% if d.referentiel %} : le référentiel « {{ d.referentiel }} » est vide (<a href="/referentiels/{{ d.referentiel }}">le compléter</a>){% endif %}.</div>{% else %}<div class="aide">Ctrl+clic pour plusieurs choix.</div>{% endif %}
+    {% else %}<input type="text" id="v__{{ k }}" name="v__{{ k }}" value="{{ v or '' }}">{% endif %}
+
+    <label class="discret"><input type="checkbox" name="na__{{ k }}" value="1" data-na="na-{{ k }}" {{ 'checked' if c.statut == 'non_applicable' }}> Non applicable</label>
+    <div id="na-{{ k }}" {{ 'hidden' if c.statut != 'non_applicable' }}><input type="text" name="just__{{ k }}" value="{{ c.justification or '' }}" placeholder="Justification (obligatoire)"></div>
+
+    <details><summary>Sources ({{ f.sources|length }})</summary>
+      {% for s in f.sources %}
+        <div class="sources"><label><input type="checkbox" name="suppr_src__{{ k }}__{{ loop.index0 }}" value="1"> retirer</label>
+          {% if s.doc %}{{ s.doc.titre }}{% elif s.s.type == 'document' %}{{ s.s.ref_id }}{% else %}« {{ s.s.extrait }} »{% endif %}{% if s.s.localisation %} – {{ s.s.localisation }}{% endif %}</div>
+      {% endfor %}
+      <div class="grille grille-3">
+        <select name="src_doc__{{ k }}"><option value="">— Document de la GED —</option>{% for doc in documents %}<option value="{{ doc.id }}">{{ doc.titre }} ({{ doc.id }})</option>{% endfor %}</select>
+        <input type="text" name="src_loc__{{ k }}" placeholder="Localisation (page, article…)">
+        <input type="text" name="src_ext__{{ k }}" placeholder="ou origine saisie directement (ex. entretien du 12/03)">
+      </div>
+    </details>
+  </div>
+  {% else %}<p class="vide">Aucun champ dans le modèle.</p>{% endfor %}
+</div>
+
+{% if t.lignes %}
+{% set lignes = obj.extra.get('lignes', []) %}
+<div class="carte">
+  <h2>{{ t.lignes_titre }}</h2>
+  <input type="hidden" name="nb_lignes" value="{{ lignes|length }}">
+  <div class="cadre-tableau"><table class="tableau table-edition" id="lignes">
+    <thead><tr>{% for c in t.lignes %}<th>{{ c.libelle }}</th>{% endfor %}<th>Retirer</th></tr></thead>
+    <tbody>
+    {% for l in lignes %}{% set n = loop.index0 %}
+      <tr>{% for c in t.lignes %}{% set v = l.get(c.cle) %}<td>{% include "records/_cellule.html" %}</td>{% endfor %}
+        <td><input type="hidden" name="l{{ n }}__id" value="{{ l.id }}"><input type="checkbox" name="l{{ n }}__supprimer" value="1"></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <template id="lignes-gabarit"><tr>{% for c in t.lignes %}{% set n = '__N__' %}{% set v = none %}<td>{% include "records/_cellule.html" %}</td>{% endfor %}<td><input type="checkbox" name="l__N____supprimer" value="1"></td></tr></template>
+  <button class="bouton secondaire petit" data-ajouter-ligne="lignes">+ Ajouter une ligne</button>
+</div>
+{% endif %}
+<button class="bouton">Enregistrer</button>
+</form>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titre %}{{ r.libelle }}{% endblock %}
+{% block fil %}<a href="/referentiels">Référentiels</a> › {{ r.libelle }}{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>{{ r.libelle }}</h1><div class="sous-titre">{{ r.description or '' }}</div></div>
+<div class="actions"><a class="bouton secondaire" href="?inactives={{ 0 if inactives else 1 }}">{{ 'Masquer' if inactives else 'Afficher' }} les entrées archivées</a></div></div>
+<div class="cadre-tableau"><table class="tableau">
+<thead><tr><th>Libellé</th>{% for a in r.attributs %}<th>{{ a.libelle }}</th>{% endfor %}<th>Source</th><th>État</th><th></th></tr></thead>
+<tbody>{% for e in entrees %}<tr id="{{ e.id }}" class="{{ 'discret' if not e.actif }}">
+  <td>{{ e.libelle }}{% if not e.actif %} (archivée){% endif %}{% if e.description %}<div class="discret">{{ e.description }}</div>{% endif %}<div class="discret">{{ e.id }}</div></td>
+  {% for a in r.attributs %}{% set v = (e.attributs or {}).get(a.cle) %}<td>{% if a.type == 'booleen' %}{{ 'Oui' if v else 'Non' }}{% else %}{{ v or '' }}{% endif %}</td>{% endfor %}
+  <td class="discret">{% if e.source %}{% if e.source.url %}<a href="{{ e.source.url }}" rel="noopener noreferrer" target="_blank">{{ e.source.titre }}</a>{% else %}{{ e.source.titre }}{% endif %}{% if e.source.reference %} – {{ e.source.reference }}{% endif %}{% else %}Aucune source{% endif %}</td>
+  <td><span class="pastille {{ e.etat }}">{{ 'Validée' if e.etat == 'valide' else 'À valider' }}</span></td>
+  <td>
+    {% if admin and e.etat != 'valide' %}<form method="post" action="/referentiels/entrees/{{ e.id }}/valider" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bouton petit">Valider</button></form>{% endif %}
+    {% if admin %}<form method="post" action="/referentiels/entrees/{{ e.id }}/archiver" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bouton secondaire petit">{{ 'Archiver' if e.actif else 'Réactiver' }}</button></form>{% endif %}
+    {% if peut_ecrire %}<details><summary>Modifier</summary><form method="post" action="/referentiels/entrees/{{ e.id }}" class="formulaire">{% include "referentiels/_entree.html" %}<button class="bouton petit">Enregistrer</button></form></details>{% endif %}
+  </td></tr>
+{% else %}<tr><td colspan="{{ r.attributs|length + 4 }}" class="vide">Référentiel vide.</td></tr>{% endfor %}</tbody></table></div>
+{% if peut_ecrire %}<div class="carte"><h2>Ajouter une entrée</h2><form method="post" action="/referentiels/{{ r.code }}/entrees" class="formulaire">{% set e = none %}{% include "referentiels/_entree.html" %}<button class="bouton">Ajouter</button></form>
+<p class="discret">Une entrée ajoutée ou modifiée est « à valider ». Indiquez sa source quand elle en a une. Une entrée n'est jamais supprimée : archivée, elle reste lisible dans les éléments qui l'utilisent.</p></div>{% endif %}
+{% endblock %}

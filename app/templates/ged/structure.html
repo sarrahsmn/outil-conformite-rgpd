@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titre %}Structure – {{ doc.titre }}{% endblock %}
+{% block fil %}<a href="/documents">Documents</a> › <a href="/documents/{{ doc.id }}">{{ doc.id }}</a> › Structure{% endblock %}
+{% block contenu %}
+<h1>Structure du texte</h1>
+<p class="discret">Subdivisions d'un texte réglementaire ou d'une procédure (titre, chapitre, article, paragraphe), saisies à la main pour pouvoir citer une localisation précise comme source. Aucun découpage automatique n'est réalisé.</p>
+{% set lignes = doc.structure or [] %}
+<form method="post" class="formulaire"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="nb_lignes" value="{{ lignes|length }}">
+<div class="cadre-tableau"><table class="tableau table-edition" id="structure">
+<thead><tr><th>Niveau</th><th>Numéro</th><th>Titre</th><th>Texte</th><th>Localisation (page)</th><th>Retirer</th></tr></thead>
+<tbody>{% for l in lignes %}{% set n = loop.index0 %}<tr>
+  <td><input type="text" name="l{{ n }}__niveau" value="{{ l.niveau or '' }}" placeholder="Article"></td><td><input type="text" name="l{{ n }}__numero" value="{{ l.numero or '' }}"></td>
+  <td><input type="text" name="l{{ n }}__titre" value="{{ l.titre or '' }}"></td><td><textarea name="l{{ n }}__texte" rows="2">{{ l.texte or '' }}</textarea></td>
+  <td><input type="text" name="l{{ n }}__localisation" value="{{ l.localisation or '' }}"></td><td><input type="checkbox" name="l{{ n }}__supprimer" value="1"></td></tr>{% endfor %}</tbody>
+</table></div>
+<template id="structure-gabarit"><tr><td><input type="text" name="l__N____niveau" placeholder="Article"></td><td><input type="text" name="l__N____numero"></td><td><input type="text" name="l__N____titre"></td><td><textarea name="l__N____texte" rows="2"></textarea></td><td><input type="text" name="l__N____localisation"></td><td></td></tr></template>
+{% if peut_ecrire %}<button class="bouton secondaire petit" data-ajouter-ligne="structure">+ Ajouter une subdivision</button> <button class="bouton">Enregistrer</button>{% endif %}
+</form>
+{% endblock %}

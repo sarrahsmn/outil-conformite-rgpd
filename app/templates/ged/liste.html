@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titre %}Documents (GED){% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>Documents (GED)</h1><div class="sous-titre">Documents importés et documents produits par l'application. Le téléchargement est contrôlé et tracé.</div></div>
+<div class="actions">{% if peut_ecrire %}<a class="bouton" href="/documents/nouveau">Importer un document</a>{% endif %}</div></div>
+<form class="barre-filtres" method="get">
+  <input type="search" name="q" value="{{ f.get('q','') }}" placeholder="Titre, mots-clés, texte du document">
+  <select name="categorie"><option value="">Catégorie</option>{% for e in categories %}<option value="{{ e.id }}" {{ 'selected' if f.get('categorie') == e.id }}>{{ e.libelle }}</option>{% endfor %}</select>
+  <select name="nature"><option value="">Nature</option>{% for e in natures %}<option value="{{ e.id }}" {{ 'selected' if f.get('nature') == e.id }}>{{ e.libelle }}</option>{% endfor %}</select>
+  {% if services %}<select name="service"><option value="">Service</option>{% for e in services %}<option value="{{ e.id }}" {{ 'selected' if f.get('service') == e.id }}>{{ e.libelle }}</option>{% endfor %}</select>{% endif %}
+  <input type="text" name="annee" value="{{ f.get('annee','') }}" placeholder="Année" style="width:6em">
+  <select name="origine"><option value="">Origine</option><option value="importe" {{ 'selected' if f.get('origine') == 'importe' }}>Importé</option><option value="produit_application" {{ 'selected' if f.get('origine') == 'produit_application' }}>Produit par l'application</option></select>
+  <label><input type="checkbox" name="agents" value="1" {{ 'checked' if f.get('agents') == '1' }}> Sources pour agents</label>
+  <label><input type="checkbox" name="a_reviser" value="1" {{ 'checked' if f.get('a_reviser') == '1' }}> À réviser</label>
+  <label><input type="checkbox" name="archives" value="1" {{ 'checked' if f.get('archives') == '1' }}> Archives</label>
+  <button class="bouton secondaire petit">Filtrer</button>
+</form>
+<div class="cadre-tableau"><table class="tableau">
+<thead><tr><th>Identifiant</th><th>Titre</th><th>Catégorie</th><th>Nature</th><th>Année</th><th>Version</th><th>Statut</th><th>Révision</th><th>Indexé</th></tr></thead>
+<tbody>{% for d in docs %}{% set v = d.versions|selectattr('numero', 'equalto', d.version_en_vigueur)|first %}<tr>
+  <td>{{ d.id }}</td><td><a href="/documents/{{ d.id }}">{{ d.titre }}</a>{% if d.confidentialite == 'confidentiel' %} <span class="pastille confidentiel">Confidentiel</span>{% endif %}{% if d.origine == 'produit_application' %} <span class="pastille">Produit</span>{% endif %}{% if d.source_pour_agents %} <span class="pastille a-valider">Source agents</span>{% endif %}</td>
+  <td>{{ lib(d.categorie_id) }}</td><td>{{ lib(d.nature_id) }}</td><td>{{ d.annee or '' }}</td><td>{{ d.version_en_vigueur or '—' }}</td><td>{{ lib(d.statut_validation_id) }}</td>
+  <td>{% if d.prochaine_revision %}<span class="{{ 'manque' if d.prochaine_revision <= today() }}">{{ d.prochaine_revision|date }}</span>{% endif %}</td>
+  <td>{% if v %}{{ 'Oui' if v.texte_indexe else 'Non (texte non extractible)' }}{% else %}—{% endif %}</td>
+</tr>{% else %}<tr><td colspan="9" class="vide">Aucun document.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

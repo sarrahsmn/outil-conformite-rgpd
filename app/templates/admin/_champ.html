@@ -1,0 +1,12 @@
+<tr>
+  <td><input type="text" name="l{{ n }}__cle" value="{{ d.cle or '' }}" placeholder="auto"></td>
+  <td><input type="text" name="l{{ n }}__libelle" value="{{ d.libelle or '' }}"></td>
+  <td><select name="l{{ n }}__type">{% for k, lib in TYPES_CHAMP.items() %}<option value="{{ k }}" {{ 'selected' if d.type == k or (not d.type and k == 'texte_long') }}>{{ lib }}</option>{% endfor %}</select></td>
+  <td><select name="l{{ n }}__referentiel"><option value="">— référentiel —</option>{% for r in referentiels %}<option value="{{ r.code }}" {{ 'selected' if d.referentiel == r.code }}>{{ r.libelle }}</option>{% endfor %}</select>
+      <select name="l{{ n }}__lien_type"><option value="">— lien vers —</option>{% for k, t in types_lien.items() %}<option value="{{ k }}" {{ 'selected' if d.lien_type == k }}>{{ t.libelle }}</option>{% endfor %}</select></td>
+  <td><input type="text" name="l{{ n }}__options" value="{{ (d.options or [])|join('; ') }}"></td>
+  <td><input type="text" name="l{{ n }}__reference" value="{{ d.reference or '' }}"></td>
+  <td><input type="text" name="l{{ n }}__aide" value="{{ d.aide or '' }}"></td>
+  <td><input type="checkbox" name="l{{ n }}__obligatoire" value="1" {{ 'checked' if d.obligatoire }}></td>
+  <td><input type="checkbox" name="l{{ n }}__supprimer" value="1"></td>
+</tr>

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titre %}Installation{% endblock %}
+{% block seul %}
+<div class="carte" style="max-width:480px;margin:60px auto">
+  <h1>Premier compte administrateur</h1>
+  <p class="discret">Aucun compte n'existe encore. Créez le compte administrateur local. Le mot de passe est enregistré sous forme d'empreinte (Argon2), jamais en clair.</p>
+  {% if erreur %}<div class="alerte erreur">{{ erreur }}</div>{% endif %}
+  <form method="post" action="/installation" class="formulaire">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Identifiant<input type="text" name="identifiant" required maxlength="80"></label>
+    <label>Nom affiché<input type="text" name="nom_affiche" required maxlength="120"></label>
+    <label>Mot de passe (12 caractères minimum)<input type="password" name="mot_de_passe" required minlength="12" autocomplete="new-password"></label>
+    <label>Confirmation<input type="password" name="confirmation" required minlength="12" autocomplete="new-password"></label>
+    <button class="bouton" type="submit">Créer le compte</button>
+  </form>
+</div>
+{% endblock %}

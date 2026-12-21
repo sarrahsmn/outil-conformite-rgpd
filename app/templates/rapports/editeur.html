@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block titre %}Éditer – {{ r.intitule }}{% endblock %}
+{% block fil %}<a href="/rapports">Rapports</a> › <a href="/rapports/{{ r.id }}">{{ r.id }}</a> › Éditeur{% endblock %}
+{% block contenu %}
+<form method="post" class="formulaire">
+<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="revision" value="{{ r.revision }}">
+<div class="entete-page"><h1>Éditeur de rapport</h1>
+  <div class="actions"><button class="bouton" name="rester" value="1">Enregistrer</button> <button class="bouton secondaire">Enregistrer et prévisualiser</button></div></div>
+
+<div class="onglets"><a href="#parametres" class="actif">Paramètres</a><a href="#plan">Plan et textes</a><a href="#selection">Activités</a><a href="#choix-indicateurs">Indicateurs</a></div>
+
+<div class="carte" id="parametres"><h2>Paramètres</h2>
+  <label>Intitulé<input type="text" name="intitule" value="{{ r.intitule }}" required maxlength="300"></label>
+  <div class="grille grille-3">
+    <label>Début<input type="date" name="debut" value="{{ r.periode_debut }}" required></label>
+    <label>Fin<input type="date" name="fin" value="{{ r.periode_fin }}" required></label>
+    <label>Niveau de détail<select name="niveau"><option value="agrege" {{ 'selected' if r.niveau == 'agrege' }}>Agrégé : nombres par type, aucun intitulé</option><option value="detaille" {{ 'selected' if r.niveau == 'detaille' }}>Détaillé : liste des éléments (intitulés non confidentiels)</option></select></label>
+  </div>
+  <div class="grille grille-2">
+    <label>Confidentialité du rapport<select name="confidentialite">{% for k, lib in CONFIDENTIALITE.items() %}<option value="{{ k }}" {{ 'selected' if k == r.confidentialite }}>{{ lib }}</option>{% endfor %}</select></label>
+    <label>Personnes autorisées (si confidentiel)<select name="acces_ids" multiple size="3">{% for p in utilisateurs %}<option value="{{ p.id }}" {{ 'selected' if p.id in r.acces_ids }}>{{ p.nom_affiche }}</option>{% endfor %}</select></label>
+  </div>
+  <p class="discret">Si vous changez la période, enregistrez pour recalculer les activités et les indicateurs proposés ci-dessous.</p>
+</div>
+
+<div class="carte" id="plan"><h2>Plan et textes</h2>
+  <p class="discret">Chaque ligne est une section ou sous-section. Le texte est rédigé par vous ; le bloc ajoute des données calculées (activités d'une catégorie, indicateurs, évolution). Modifiez l'ordre avec la colonne « Ordre ».</p>
+  <input type="hidden" name="nb_lignes" value="{{ r.plan|length }}">
+  <div class="cadre-tableau"><table class="tableau table-edition" id="sections">
+    <thead><tr><th>Ordre</th><th>Niveau</th><th>Titre</th><th>Texte</th><th>Bloc de données</th><th>Retirer</th></tr></thead>
+    <tbody>{% for s in r.plan %}{% set n = loop.index0 %}{% set ordre = loop.index %}{% include "rapports/_section.html" %}{% endfor %}</tbody>
+  </table></div>
+  <template id="sections-gabarit">{% set n = '__N__' %}{% set s = none %}{% set ordre = 99 %}{% include "rapports/_section.html" %}</template>
+  <button class="bouton secondaire petit" data-ajouter-ligne="sections">+ Ajouter une section</button>
+</div>
+
+<div class="carte" id="selection"><h2>Activités consolidées ({{ activites|length }})</h2>
+  <p class="discret">Décochez une activité pour la retirer du rapport. Les éléments confidentiels n'apparaissent que par leur type et leur identifiant.</p>
+  {% for k, (lib, _t) in categories.items() %}{% set acts = activites|selectattr('categorie', 'equalto', k)|list %}{% if acts %}
+  <h3>{{ lib }} ({{ acts|length }})</h3>
+  <table class="tableau"><tbody>{% for a in acts %}<tr>
+    <td style="width:2em"><input type="hidden" name="activites_affichees" value="{{ a.cle }}"><input type="checkbox" name="activites_incluses" value="{{ a.cle }}" {{ 'checked' if a.cle not in r.activites_exclues }}></td>
+    <td>{{ a.libelle_type }} · {{ a.titre }} <span class="discret">{{ a.id }}</span></td>
+    <td class="discret">{% for x, v in a.actions.items() %}{{ x }} ×{{ v }}{% if not loop.last %}, {% endif %}{% endfor %}{% if a.complements %} · complété par {{ a.complements|length }} activité(s) saisie(s){% endif %}</td>
+  </tr>{% endfor %}</tbody></table>
+  {% endif %}{% else %}{% endfor %}
+  {% if not activites %}<p class="vide">Aucune activité dans la période. <a href="/rapports/activites">Saisir une activité manuelle</a>.</p>{% endif %}
+</div>
+
+<div class="carte" id="choix-indicateurs"><h2>Indicateurs</h2>
+  <p class="discret">Cochez les indicateurs à afficher dans les blocs « Indicateurs retenus ». Si aucun n'est coché, tous sont affichés.</p>
+  {% for i in indicateurs %}
+  <div class="champ-form"><label><input type="checkbox" name="indicateurs" value="{{ i.id }}" {{ 'checked' if i.id in r.indicateurs }}> <strong>{{ i.libelle }}</strong> : {{ i.valeur if i.calculable else 'non calculable' }}</label>
+    <div class="aide">{{ i.formule }}{% if i.detail %} · {{ i.detail }}{% endif %}</div></div>
+  {% endfor %}
+</div>
+<button class="bouton" name="rester" value="1">Enregistrer</button> <button class="bouton secondaire">Enregistrer et prévisualiser</button>
+</form>
+{% endblock %}

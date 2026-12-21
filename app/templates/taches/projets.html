@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titre %}Projets{% endblock %}
+{% block fil %}<a href="/taches">Gestion de projet</a> › Projets{% endblock %}
+{% block contenu %}
+<div class="entete-page"><h1>Projets</h1><div class="actions">{% if peut_ecrire %}<a class="bouton" href="/projets/nouveau">Nouveau projet</a>{% endif %}<a class="bouton secondaire" href="?archives={{ 0 if archives else 1 }}">{{ 'Projets actifs' if archives else 'Archives' }}</a></div></div>
+<div class="cadre-tableau"><table class="tableau">
+<thead><tr><th>Id</th><th>Projet</th><th>Statut</th><th>Responsable</th><th>Période</th><th>Tâches</th><th>Avancement</th></tr></thead>
+<tbody>{% for l in lignes %}<tr><td>{{ l.p.id }}</td><td><a href="/projets/{{ l.p.id }}">{{ l.p.intitule }}</a></td><td>{{ l.statut or '—' }}</td><td>{{ l.responsable }}</td>
+<td>{{ l.p.date_debut|date }} → {{ l.p.date_fin|date }}</td><td>{{ l.nb }}</td>
+<td>{% if l.avec %}<div class="barre-progression"><span style="width:{{ (100 * l.termine / l.avec)|round }}%"></span></div>{{ l.termine }}/{{ l.avec }}{% else %}<span class="discret">Non calculable</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="vide">Aucun projet.</td></tr>{% endfor %}</tbody></table></div>
+<p class="discret">Avancement = tâches de nature « terminé » ÷ tâches ayant un statut.</p>
+{% endblock %}

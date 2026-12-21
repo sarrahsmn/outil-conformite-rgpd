@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as m with context %}
+{% block titre %}{{ t.intitule }}{% endblock %}
+{% block fil %}<a href="/taches">Tâches</a>{% if projet %} › <a href="/projets/{{ projet.id }}">{{ projet.intitule }}</a>{% endif %} › {{ t.id }}{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>{{ t.intitule }}{% if t.jalon %} ◆{% endif %}</h1>
+  <div class="sous-titre">{{ t.id }} · <span class="pastille {{ nature or '' }}">{{ lib(t.statut_id) or 'Sans statut' }}</span>{% if t.confidentialite == 'confidentiel' %} <span class="pastille confidentiel">Confidentiel</span>{% endif %}{% if t.archive %} <span class="pastille">Archivée</span>{% endif %}</div></div>
+  <div class="actions">{% if modifiable %}<a class="bouton" href="/taches/{{ t.id }}/modifier">Modifier</a>{% endif %}
+  {% if peut_ecrire %}<form method="post" action="/taches/{{ t.id }}/archiver" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bouton secondaire">{{ 'Restaurer' if t.archive else 'Archiver' }}</button></form>{% endif %}</div></div>
+<div class="colonnes"><div>
+<div class="carte"><dl class="valeurs">
+  <dt>Description</dt><dd>{{ (t.description or 'Non renseigné')|nl2br }}</dd>
+  <dt>Projet</dt><dd>{% if projet %}<a href="/projets/{{ projet.id }}">{{ projet.intitule }}</a>{% else %}—{% endif %}</dd>
+  <dt>Responsable</dt><dd>{{ nom(t.responsable_id) or 'Non renseigné' }}</dd>
+  <dt>Participants</dt><dd>{% for p in t.participant_ids %}{{ nom(p) }}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</dd>
+  <dt>Priorité</dt><dd>{{ lib(t.priorite_id) or '—' }}</dd>
+  <dt>Catégorie</dt><dd>{{ lib(t.categorie_id) or '—' }}</dd>
+  <dt>Étiquettes</dt><dd>{% for e in t.etiquettes %}<span class="etiquette">{{ e }}</span> {% else %}—{% endfor %}</dd>
+  <dt>Dates</dt><dd>Début {{ t.date_debut|date or '—' }} · échéance {{ t.echeance|date or '—' }} · réalisée {{ t.date_realisation|date or '—' }}</dd>
+  <dt>Temps</dt><dd>estimé {{ t.temps_estime_h if t.temps_estime_h is not none else '—' }} h · passé {{ t.temps_passe_h if t.temps_passe_h is not none else '—' }} h</dd>
+  <dt>Dépend de</dt><dd>{% for d in deps %}<a href="/taches/{{ d.id }}">{{ d.intitule }}</a>{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</dd>
+</dl></div>
+<div class="carte"><h3>Checklist</h3>
+  {% if t.checklist %}{% set faits = t.checklist|selectattr('fait')|list|length %}<div class="barre-progression"><span style="width:{{ (100 * faits / t.checklist|length)|round }}%"></span></div>
+  <ul class="liste-simple">{% for c in t.checklist %}<li>{{ '☑' if c.fait else '☐' }} {{ c.libelle }}</li>{% endfor %}</ul>{% else %}<p class="vide">Aucune checklist.</p>{% endif %}</div>
+{{ m.bloc_commentaires(commentaires, '/taches/' ~ t.id ~ '/commentaires', nom, utilisateur.role != 'lecteur') }}
+</div><div>
+{{ m.bloc_liens(liens, 'tache', t.id, '/taches/' ~ t.id, modifiable) }}
+{{ m.bloc_historique(historique, nom) }}
+</div></div>
+{% endblock %}

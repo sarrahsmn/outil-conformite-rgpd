@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}Outil de conformité RGPD{% endblock %} – Outil RGPD</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+  {% block entete %}{% endblock %}
+</head>
+<body hx-headers='{"X-CSRF-Token": "{{ csrf }}"}' data-csrf="{{ csrf }}" data-page-module="{{ rubrique or '' }}">
+{% if utilisateur %}
+<div class="disposition">
+  <aside class="navigation">
+    <div class="marque">
+      <div class="marque-titre">Conformité RGPD</div>
+      <div class="marque-sous-titre">Outil interne · prototype</div>
+    </div>
+    <nav>
+      {% for code, libelle, url, icone in NAVIGATION %}
+        {% if code != 'admin' or utilisateur.role == 'admin' %}
+        <a href="{{ url }}" class="{{ 'actif' if rubrique == code else '' }}"><span class="icone">{{ icone }}</span>{{ libelle }}</a>
+        {% endif %}
+      {% endfor %}
+      {% if revue_active() %}
+        <a href="/revue" class="lien-revue {{ 'actif' if rubrique == 'revue' else '' }}"><span class="icone">✍</span>Revue du prototype</a>
+      {% endif %}
+    </nav>
+    <div class="utilisateur-bloc">
+      <div><strong>{{ utilisateur.nom_affiche }}</strong></div>
+      <div class="discret">{{ ROLES[utilisateur.role] }} · <a href="/compte">Mon compte</a></div>
+      <form method="post" action="/deconnexion"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bouton-lien">Se déconnecter</button></form>
+    </div>
+  </aside>
+  <div class="contenu">
+    {% if DONNEES_FICTIVES %}
+    <div class="bandeau-fictif">Prototype – données fictives uniquement (environnement « {{ ENV }} »). Ne saisissez aucune donnée personnelle réelle.</div>
+    {% endif %}
+    <header class="barre-haut">
+      <div class="fil">{% block fil %}{% endblock %}</div>
+      <form class="recherche-globale" action="/recherche" method="get">
+        <input type="search" name="q" id="recherche-globale" placeholder="Rechercher partout (Ctrl+K)" value="{{ request.query_params.get('q','') if request.url.path == '/recherche' else '' }}" aria-label="Recherche globale">
+      </form>
+    </header>
+    <main>
+      {% block contenu %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% else %}
+<main class="page-seule">
+  {% if DONNEES_FICTIVES %}<div class="bandeau-fictif">Prototype – données fictives uniquement.</div>{% endif %}
+  {% block seul %}{% endblock %}
+</main>
+{% endif %}
+<script src="/static/vendor/htmx.min.js"></script>
+<script src="/static/js/app.js"></script>
+{% if utilisateur and revue_active() %}{% include "revue/bouton.html" ignore missing %}{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

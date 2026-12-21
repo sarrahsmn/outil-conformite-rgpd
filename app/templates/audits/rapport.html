@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as m with context %}
+{% block titre %}{{ rep.titre }}{% endblock %}
+{% block fil %}<a href="/audits">Audits</a> › <a href="/elements/campagne_audit/{{ c.id }}">{{ c.intitule }}</a> › Rapport{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>{{ rep.titre }}</h1><div class="sous-titre">{% for k, v in rep.meta %}{{ k }} : {{ v }}{% if not loop.last %} · {% endif %}{% endfor %}</div></div>
+<div class="actions">{{ m.exports('/audits/campagnes/' ~ c.id ~ '/rapport', ['pdf', 'docx', 'xlsx', 'json']) }}</div></div>
+<div class="alerte info">Le rapport réunit les réponses telles que saisies. Il ne contient aucune évaluation automatique : « Non répondu » signale une information absente, pas une non-conformité.</div>
+{% for s in rep.sections %}<div class="carte"><h3>{{ s.titre }}</h3>{% for p in s.paragraphes or [] %}<p class="discret">{{ p }}</p>{% endfor %}
+<table class="tableau"><thead><tr>{% for h in s.tableau.entetes %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for l in s.tableau.lignes %}<tr>{% for v in l %}<td class="{{ 'vide' if v == 'Non répondu' }}">{{ v }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{ s.tableau.entetes|length }}" class="vide">Aucune réponse saisie.</td></tr>{% endfor %}</tbody></table></div>{% endfor %}
+{% endblock %}

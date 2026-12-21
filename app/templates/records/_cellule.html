@@ -1,0 +1,6 @@
+{# Cellule éditable d'un tableau de lignes ; variables : c (colonne), n (indice), v (valeur) #}
+{% if c.type == 'texte_long' %}<textarea name="l{{ n }}__{{ c.cle }}" rows="2">{{ v or '' }}</textarea>
+{% elif c.type == 'liste' %}<select name="l{{ n }}__{{ c.cle }}"><option value="">—</option>{% for k, lib in c.options %}<option value="{{ k }}" {{ 'selected' if v == k }}>{{ lib }}</option>{% endfor %}</select>
+{% elif c.type == 'booleen' %}<input type="checkbox" name="l{{ n }}__{{ c.cle }}" value="1" {{ 'checked' if v }}>
+{% elif c.type == 'lien_clause' %}<select name="l{{ n }}__{{ c.cle }}"><option value="">—</option>{% for cl in clauses %}<option value="{{ cl.id }}" {{ 'selected' if v == cl.id }}>{{ cl.intitule }}</option>{% endfor %}</select>
+{% else %}<input type="text" name="l{{ n }}__{{ c.cle }}" value="{{ v or '' }}">{% endif %}

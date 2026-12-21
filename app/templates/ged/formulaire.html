@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titre %}{{ 'Modifier' if doc else 'Importer' }} un document{% endblock %}
+{% block fil %}<a href="/documents">Documents</a> › {{ doc.id if doc else 'Nouveau' }}{% endblock %}
+{% block contenu %}
+<form method="post" enctype="multipart/form-data" class="formulaire carte" action="{{ '/documents/' ~ doc.id ~ '/modifier' if doc else '/documents/nouveau' }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">{% if doc %}<input type="hidden" name="revision" value="{{ doc.revision }}">{% endif %}
+  <h1>{{ 'Modifier les métadonnées' if doc else 'Importer un document' }}</h1>
+  {% if DONNEES_FICTIVES %}<div class="alerte attention">Prototype : importez uniquement des documents fictifs ou publics (textes réglementaires, modèles). Aucun document interne confidentiel ni donnée personnelle réelle.</div>{% endif %}
+  {% if not doc %}
+  <label>Fichier ({{ formats }} · {{ max_mo }} Mo maximum)<input type="file" name="fichier"></label>
+  <label>Commentaire de version<input type="text" name="commentaire"></label>
+  {% endif %}
+  <label>Titre<input type="text" name="titre" value="{{ doc.titre if doc else '' }}" required maxlength="300"></label>
+  <div class="grille grille-3">
+    <label>Catégorie<select name="categorie_id"><option value="">—</option>{% for e in categories %}<option value="{{ e.id }}" {{ 'selected' if doc and doc.categorie_id == e.id }}>{{ e.libelle }}</option>{% endfor %}</select></label>
+    <label>Nature de source<select name="nature_id"><option value="">—</option>{% for e in natures %}<option value="{{ e.id }}" {{ 'selected' if doc and doc.nature_id == e.id }}>{{ e.libelle }}</option>{% endfor %}</select></label>
+    <label>Statut de validation<select name="statut_validation_id"><option value="">—</option>{% for e in statuts %}<option value="{{ e.id }}" {{ 'selected' if doc and doc.statut_validation_id == e.id }}>{{ e.libelle }}</option>{% endfor %}</select></label>
+    <label>Année<input type="text" name="annee" value="{{ doc.annee if doc and doc.annee else '' }}" inputmode="numeric"></label>
+    <label>Auteur<input type="text" name="auteur" value="{{ doc.auteur if doc and doc.auteur else '' }}"></label>
+    <label>Responsable<select name="responsable_id"><option value="">—</option>{% for p in utilisateurs %}<option value="{{ p.id }}" {{ 'selected' if doc and doc.responsable_id == p.id }}>{{ p.nom_affiche }}</option>{% endfor %}</select></label>
+    <label>Prochaine révision<input type="date" name="prochaine_revision" value="{{ doc.prochaine_revision if doc and doc.prochaine_revision else '' }}"></label>
+    <label>Confidentialité<select name="confidentialite">{% for k, lib in CONFIDENTIALITE.items() %}<option value="{{ k }}" {{ 'selected' if doc and doc.confidentialite == k }}>{{ lib }}</option>{% endfor %}</select></label>
+    <label>Personnes autorisées<select name="acces_ids" multiple size="3">{% for p in utilisateurs %}<option value="{{ p.id }}" {{ 'selected' if doc and p.id in doc.acces_ids }}>{{ p.nom_affiche }}</option>{% endfor %}</select></label>
+  </div>
+  <label>Services concernés<select name="service_ids" multiple size="3">{% for e in services %}<option value="{{ e.id }}" {{ 'selected' if doc and e.id in doc.service_ids }}>{{ e.libelle }}</option>{% else %}<option disabled>Référentiel « Services » vide</option>{% endfor %}</select></label>
+  <label>Source (origine du document)<input type="text" name="source" value="{{ doc.source if doc and doc.source else '' }}"></label>
+  <label>URL source<input type="text" name="source_url" value="{{ doc.source_url if doc and doc.source_url else '' }}" placeholder="https://…"></label>
+  <label>Mots-clés (séparés par des virgules)<input type="text" name="mots_cles" value="{{ (doc.mots_cles|join(', ')) if doc else '' }}"></label>
+  <label><input type="checkbox" name="contient_donnees_personnelles" value="1" {{ 'checked' if doc and doc.contient_donnees_personnelles }}> Contient des données personnelles</label>
+  <label><input type="checkbox" name="source_pour_agents" value="1" {{ 'checked' if doc and doc.source_pour_agents }}> Source destinée aux futurs agents (phase 2 : aucun agent ne lit ce document aujourd'hui)</label>
+  <button class="bouton">Enregistrer</button> <a class="bouton secondaire" href="{{ '/documents/' ~ doc.id if doc else '/documents' }}">Annuler</a>
+</form>
+{% endblock %}

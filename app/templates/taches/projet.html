@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as m with context %}
+{% block titre %}{{ p.intitule }}{% endblock %}
+{% block fil %}<a href="/projets">Projets</a> › {{ p.id }}{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>{{ p.intitule }}</h1><div class="sous-titre">{{ p.id }} · {{ lib(p.statut_id) or 'Sans statut' }}{% if p.archive %} · <span class="pastille">Archivé</span>{% endif %}</div></div>
+<div class="actions">{% if peut_ecrire %}<a class="bouton" href="/projets/{{ p.id }}/modifier">Modifier</a><a class="bouton secondaire" href="/taches/nouvelle?projet={{ p.id }}">+ Tâche</a>
+<form method="post" action="/projets/{{ p.id }}/archiver" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bouton secondaire">{{ 'Restaurer' if p.archive else 'Archiver' }}</button></form>{% endif %}
+<a class="bouton secondaire" href="/taches?projet={{ p.id }}&vue=gantt">Gantt</a><a class="bouton secondaire" href="/taches?projet={{ p.id }}&vue=kanban">Kanban</a></div></div>
+<div class="colonnes"><div>
+<div class="carte"><dl class="valeurs">
+  <dt>Description</dt><dd>{{ (p.description or 'Non renseigné')|nl2br }}</dd>
+  <dt>Objectifs</dt><dd>{{ (p.objectifs or 'Non renseigné')|nl2br }}</dd>
+  <dt>Responsable</dt><dd>{{ nom(p.responsable_id) or 'Non renseigné' }}</dd>
+  <dt>Participants</dt><dd>{% for x in p.participant_ids %}{{ nom(x) }}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</dd>
+  <dt>Période</dt><dd>{{ p.date_debut|date or '—' }} → {{ p.date_fin|date or '—' }}</dd>
+  <dt>Avancement</dt><dd>{% if avancement[1] %}<div class="barre-progression"><span style="width:{{ (100 * avancement[0] / avancement[1])|round }}%"></span></div>{{ avancement[0] }}/{{ avancement[1] }} tâches terminées{% else %}Non calculable (aucune tâche avec statut){% endif %}</dd>
+  <dt>Jalons</dt><dd>{% for j in p.jalons %}◆ {{ j.date|date }} {{ j.libelle }}<br>{% else %}—{% endfor %}</dd>
+</dl></div>
+<div class="carte"><h3>Tâches</h3><table class="tableau"><tbody>{% for t in taches %}<tr><td><a href="/taches/{{ t.id }}">{{ t.intitule }}</a></td><td><span class="pastille {{ natures[t.id] or '' }}">{{ lib(t.statut_id) or '—' }}</span></td><td>{{ nom(t.responsable_id) }}</td><td>{% if t.echeance and t.echeance < auj and natures[t.id] != 'termine' %}<span class="pastille retard">{{ t.echeance|date }}</span>{% else %}{{ t.echeance|date }}{% endif %}</td></tr>{% else %}<tr><td class="vide">Aucune tâche.</td></tr>{% endfor %}</tbody></table></div>
+</div><div>
+{{ m.bloc_liens(liens, 'projet', p.id, '/projets/' ~ p.id, peut_ecrire) }}
+{{ m.bloc_historique(historique, nom) }}
+</div></div>
+{% endblock %}

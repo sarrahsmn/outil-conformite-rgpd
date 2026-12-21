@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as m with context %}
+{% block titre %}{{ doc.titre }}{% endblock %}
+{% block fil %}<a href="/documents">Documents</a> › {{ doc.id }}{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>{{ doc.titre }}</h1>
+  <div class="sous-titre">{{ doc.id }} · {{ "Produit par l'application" if doc.origine == 'produit_application' else 'Importé' }}{% if doc.confidentialite == 'confidentiel' %} <span class="pastille confidentiel">Confidentiel</span>{% endif %}{% if doc.archive %} <span class="pastille">Archivé</span>{% endif %}</div></div>
+  <div class="actions">{% if peut_ecrire %}<a class="bouton" href="/documents/{{ doc.id }}/modifier">Modifier</a>{% endif %}<a class="bouton secondaire" href="/documents/{{ doc.id }}/structure">Structure du texte</a></div></div>
+<div class="colonnes"><div>
+<div class="carte"><dl class="valeurs">
+  <dt>Catégorie</dt><dd>{{ lib(doc.categorie_id) or 'Non renseigné' }}</dd>
+  <dt>Nature</dt><dd>{{ lib(doc.nature_id) or 'Non renseigné' }}</dd>
+  <dt>Services</dt><dd>{% for s in doc.service_ids %}{{ lib(s) }}{% if not loop.last %}, {% endif %}{% else %}Non renseigné{% endfor %}</dd>
+  <dt>Année</dt><dd>{{ doc.annee or 'Non renseigné' }}</dd>
+  <dt>Auteur</dt><dd>{{ doc.auteur or 'Non renseigné' }}</dd>
+  <dt>Responsable</dt><dd>{{ nom(doc.responsable_id) or 'Non renseigné' }}</dd>
+  <dt>Source</dt><dd>{{ doc.source or 'Non renseigné' }}{% if doc.source_url %} · <a href="{{ doc.source_url }}" rel="noopener noreferrer" target="_blank">{{ doc.source_url }}</a>{% endif %}</dd>
+  <dt>Mots-clés</dt><dd>{{ doc.mots_cles|join(', ') or 'Non renseigné' }}</dd>
+  <dt>Statut de validation</dt><dd>{{ lib(doc.statut_validation_id) or 'Non renseigné' }}</dd>
+  <dt>Prochaine révision</dt><dd>{{ doc.prochaine_revision|date or 'Non renseigné' }}</dd>
+  <dt>Données personnelles</dt><dd>{{ 'Oui' if doc.contient_donnees_personnelles else 'Non déclaré' }}</dd>
+  <dt>Source pour agents</dt><dd>{{ 'Oui (phase 2)' if doc.source_pour_agents else 'Non' }}</dd>
+</dl></div>
+<div class="carte"><h2>Versions du fichier</h2>
+  <table class="tableau"><thead><tr><th>N°</th><th>Fichier</th><th>Taille</th><th>Déposé le</th><th>Texte</th><th>Empreinte SHA-256</th><th></th></tr></thead>
+  <tbody>{% for v in doc.versions|reverse %}<tr>
+    <td>{{ v.numero }}{% if v.numero == doc.version_en_vigueur %} <span class="pastille valide">en vigueur</span>{% endif %}</td>
+    <td><a href="/documents/{{ doc.id }}/telecharger/{{ v.numero }}">{{ v.nom_original }}</a>{% if v.commentaire %}<div class="discret">{{ v.commentaire }}</div>{% endif %}</td>
+    <td>{{ (v.taille_octets / 1024)|round(1) }} Ko</td><td>{{ v.cree_le|date }} · {{ nom(v.cree_par) }}</td>
+    <td>{% if v.texte_indexe %}<a href="/documents/{{ doc.id }}/texte/{{ v.numero }}">Indexé</a>{% else %}<span class="discret">Non extractible</span>{% endif %}</td>
+    <td class="discret" title="{{ v.sha256 }}">{{ v.sha256[:12] }}…</td>
+    <td>{% if peut_ecrire and v.numero != doc.version_en_vigueur %}<form method="post" action="/documents/{{ doc.id }}/vigueur/{{ v.numero }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bouton-lien">Mettre en vigueur</button></form>{% endif %}</td>
+  </tr>{% else %}<tr><td colspan="7" class="vide">Aucun fichier déposé.</td></tr>{% endfor %}</tbody></table>
+  {% if peut_ecrire and not doc.archive %}
+  <form method="post" action="/documents/{{ doc.id }}/versions" enctype="multipart/form-data" class="ligne-form">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="file" name="fichier" required><input type="text" name="commentaire" placeholder="Commentaire de version"><button class="bouton petit">Déposer une nouvelle version</button></form>
+  <p class="discret">Formats acceptés : {{ formats }}. Le contenu réel est vérifié ; le fichier est stocké sous un nom aléatoire.</p>
+  {% endif %}
+</div>
+{{ m.bloc_commentaires(commentaires, '/documents/' ~ doc.id ~ '/commentaires', nom, utilisateur.role != 'lecteur') }}
+</div><div>
+{{ m.bloc_liens(liens, 'document', doc.id, '/documents/' ~ doc.id, peut_ecrire) }}
+{% if peut_ecrire %}<div class="carte">
+  {% if not doc.archive %}<form method="post" action="/documents/{{ doc.id }}/archiver" data-confirmer="Archiver ce document ?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bouton secondaire petit">Archiver</button></form>
+  {% elif utilisateur.role == 'admin' %}<form method="post" action="/documents/{{ doc.id }}/restaurer"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bouton secondaire petit">Restaurer</button></form>{% endif %}
+  <p class="discret">Aucune suppression définitive dans le prototype : l'archivage conserve le document et son historique.</p></div>{% endif %}
+{{ m.bloc_historique(historique, nom) }}
+</div></div>
+{% endblock %}

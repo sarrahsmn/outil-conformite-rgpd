@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as m with context %}
+{% block titre %}Générateur de mentions{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>Générateur de mentions d'information</h1><div class="sous-titre">Répondez aux questions : l'outil assemble les éléments d'information exigés par l'article 13 ou 14 du RGPD. Le résultat est une trame : chaque passage « [À compléter : …] » doit être rédigé par l'équipe.</div></div></div>
+{{ m.agent_futur(["Relire la mention (agent spécialisé RGPD, avec validation humaine)"]) }}
+<div class="colonnes"><div>
+<form method="get" class="carte formulaire"><h2>Questions</h2>
+  {% for q in r.questions %}
+  <div class="champ-form"><label class="titre">{{ q.libelle }}</label>{% if q.aide %}<div class="aide">{{ q.aide }}</div>{% endif %}
+    {% for val, lib in q.options %}<label><input type="radio" name="{{ q.cle }}" value="{{ val }}" {{ 'checked' if reponses[q.cle] == val }}> {{ lib }}</label>{% endfor %}</div>
+  {% endfor %}
+  <button class="bouton">Générer la trame</button>
+</form>
+</div><div>
+{% if resultat %}
+  {% if not resultat.complet %}<div class="alerte attention">Questions sans réponse : {% for q in resultat.manquantes %}« {{ q.libelle }} »{% if not loop.last %}, {% endif %}{% endfor %}.</div>
+  {% else %}
+  <div class="carte"><h2>Trame – article {{ resultat.article }} du RGPD</h2>
+    <p class="discret">{{ resultat.blocs|length }} éléments d'information · {{ resultat.a_completer }} passage(s) à compléter.</p>
+    {% for b in resultat.blocs %}<div class="champ-form"><strong>{{ b.titre }}</strong> <span class="ref">{{ b.reference }}</span><div>{{ b.texte }}</div></div>{% endfor %}
+    {% if resultat.delai %}<div class="alerte info">{{ resultat.delai }}</div>{% endif %}
+    {% if peut_ecrire %}
+    <form method="post" action="/generateur/creer-mention" class="ligne-form"><input type="hidden" name="csrf" value="{{ csrf }}">
+      {% for k, v in reponses.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+      <input type="text" name="intitule" placeholder="Intitulé de la mention" required><button class="bouton">Créer une mention à partir de cette trame</button></form>
+    <p class="discret">La mention créée garde la trace de son origine (générateur, réponses, version des règles) et reste un brouillon à compléter et à valider.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+{% else %}<div class="carte"><p class="vide">Répondez aux questions pour obtenir la trame.</p></div>{% endif %}
+<div class="carte"><h3>Source des règles</h3><p class="discret">{{ r.source.titre }} – <a href="{{ r.source.url }}" rel="noopener noreferrer" target="_blank">{{ r.source.url }}</a>. Règles v{{ r.version }}, à valider par le DPO. Les modèles rédigés de la CNIL ne sont pas repris : ils n'ont pas pu être récupérés intégralement et vérifiés.</p></div>
+</div></div>
+{% endblock %}

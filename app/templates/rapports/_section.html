@@ -1,0 +1,9 @@
+<tr>
+  <td><input type="text" name="l{{ n }}__ordre" value="{{ ordre }}" style="width:3.5em"><input type="hidden" name="l{{ n }}__id" value="{{ s.id if s else '' }}"></td>
+  <td><select name="l{{ n }}__niveau"><option value="1" {{ 'selected' if s and s.niveau == 1 }}>Section</option><option value="2" {{ 'selected' if s and s.niveau == 2 }}>Sous-section</option></select></td>
+  <td><input type="text" name="l{{ n }}__titre" value="{{ s.titre if s else '' }}"></td>
+  <td><textarea name="l{{ n }}__texte" rows="3" placeholder="Texte rédigé par vous (facultatif)">{{ s.texte if s else '' }}</textarea></td>
+  <td><select name="l{{ n }}__bloc">{% for k, lib in blocs.items() %}<option value="{{ k }}" {{ 'selected' if s and s.bloc == k }}>{{ lib }}</option>{% endfor %}</select>
+      <select name="l{{ n }}__categorie"><option value="">— catégorie —</option>{% for k, (lib, _t) in categories.items() %}<option value="{{ k }}" {{ 'selected' if s and s.categorie == k }}>{{ lib }}</option>{% endfor %}</select></td>
+  <td><input type="checkbox" name="l{{ n }}__supprimer" value="1"></td>
+</tr>

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titre %}{{ 'Modifier la tâche' if t else 'Nouvelle tâche' }}{% endblock %}
+{% block fil %}<a href="/taches">Tâches</a> › {{ t.id if t else 'Nouvelle' }}{% endblock %}
+{% block contenu %}
+<form method="post" class="formulaire carte" action="{{ '/taches/' ~ t.id ~ '/modifier' if t else '/taches/nouvelle' }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">{% if t %}<input type="hidden" name="revision" value="{{ t.revision }}">{% endif %}
+  <h1>{{ 'Modifier : ' ~ t.intitule if t else 'Nouvelle tâche' }}</h1>
+  <label>Intitulé<input type="text" name="intitule" value="{{ t.intitule if t else '' }}" required maxlength="300"></label>
+  <label>Description<textarea name="description" rows="3">{{ t.description if t and t.description else '' }}</textarea></label>
+  <div class="grille grille-3">
+    <label>Projet<select name="projet_id"><option value="">— Aucun —</option>{% for p in projets %}<option value="{{ p.id }}" {{ 'selected' if (t and t.projet_id == p.id) or projet_defaut == p.id }}>{{ p.intitule }}</option>{% endfor %}</select></label>
+    <label>Statut<select name="statut_id">{% for s in statuts %}<option value="{{ s.id }}" {{ 'selected' if t and t.statut_id == s.id }}>{{ s.libelle }}</option>{% endfor %}</select></label>
+    <label>Priorité<select name="priorite_id"><option value="">—</option>{% for s in priorites %}<option value="{{ s.id }}" {{ 'selected' if t and t.priorite_id == s.id }}>{{ s.libelle }}</option>{% endfor %}</select></label>
+    <label>Catégorie<select name="categorie_id"><option value="">—</option>{% for s in categories %}<option value="{{ s.id }}" {{ 'selected' if t and t.categorie_id == s.id }}>{{ s.libelle }}</option>{% endfor %}</select>{% if not categories %}<span class="aide">Référentiel vide.</span>{% endif %}</label>
+    <label>Responsable<select name="responsable_id"><option value="">—</option>{% for u in utilisateurs %}<option value="{{ u.id }}" {{ 'selected' if (t and t.responsable_id == u.id) or (not t and u.id == utilisateur.id) }}>{{ u.nom_affiche }}</option>{% endfor %}</select></label>
+    <label>Participants<select name="participant_ids" multiple size="3">{% for u in utilisateurs %}<option value="{{ u.id }}" {{ 'selected' if t and u.id in t.participant_ids }}>{{ u.nom_affiche }}</option>{% endfor %}</select></label>
+    <label>Début<input type="date" name="date_debut" value="{{ t.date_debut if t and t.date_debut else '' }}"></label>
+    <label>Échéance<input type="date" name="echeance" value="{{ t.echeance if t and t.echeance else '' }}"></label>
+    <label>Réalisée le<input type="date" name="date_realisation" value="{{ t.date_realisation if t and t.date_realisation else '' }}"></label>
+    <label>Temps estimé (h)<input type="text" inputmode="decimal" name="temps_estime_h" value="{{ t.temps_estime_h if t and t.temps_estime_h is not none else '' }}"></label>
+    <label>Temps passé (h)<input type="text" inputmode="decimal" name="temps_passe_h" value="{{ t.temps_passe_h if t and t.temps_passe_h is not none else '' }}"></label>
+    <label>Confidentialité<select name="confidentialite">{% for k, lib in CONFIDENTIALITE.items() %}<option value="{{ k }}" {{ 'selected' if t and t.confidentialite == k }}>{{ lib }}</option>{% endfor %}</select></label>
+  </div>
+  <label>Étiquettes (séparées par des virgules)<input type="text" name="etiquettes" value="{{ t.etiquettes|join(', ') if t else '' }}"></label>
+  <label>Dépend de (tâches prérequises)<select name="dependances" multiple size="4">{% for x in toutes if not t or x.id != t.id %}<option value="{{ x.id }}" {{ 'selected' if t and x.id in t.dependances }}>{{ x.id }} – {{ x.intitule }}</option>{% endfor %}</select></label>
+  <label><input type="checkbox" name="jalon" value="1" {{ 'checked' if t and t.jalon }}> Jalon</label>
+  <div class="champ-form"><strong>Checklist</strong>
+    <div id="checklist">{% for c in (t.checklist if t else []) %}<div class="ligne-checklist"><input type="checkbox" name="check_fait" value="{{ loop.index0 }}" {{ 'checked' if c.fait }}> <input type="text" name="check_libelle" value="{{ c.libelle }}" style="width:80%"></div>{% endfor %}</div>
+    <button class="bouton secondaire petit" data-ajouter-item="checklist">+ Élément</button> <span class="aide">Videz le libellé pour retirer un élément.</span>
+  </div>
+  <button class="bouton">Enregistrer</button> <a class="bouton secondaire" href="{{ '/taches/' ~ t.id if t else '/taches' }}">Annuler</a>
+</form>
+{% endblock %}

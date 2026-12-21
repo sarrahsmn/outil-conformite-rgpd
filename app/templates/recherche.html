@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titre %}Recherche{% endblock %}
+{% block contenu %}
+<div class="entete-page"><h1>Recherche{% if q %} : « {{ q }} »{% endif %}</h1></div>
+<form class="barre-filtres" method="get"><input type="search" name="q" value="{{ q }}" autofocus>
+  <select name="type"><option value="">Tous les types</option>{% for code, lib in types %}<option value="{{ code }}" {{ 'selected' if code == type }}>{{ lib }}</option>{% endfor %}</select>
+  <button class="bouton secondaire petit">Rechercher</button></form>
+<p class="discret">Recherche plein texte dans les intitulés, les champs, les tableaux et le texte extrait des documents (accents ignorés). Les PDF scannés ou images sans texte ne sont pas indexés. Seuls les éléments que vous êtes autorisé à voir sont affichés.</p>
+<ul class="liste-simple">
+{% for r in resultats %}<li><span class="discret">{{ r.libelle_type }} · {{ r.objet_id }}</span><br><a href="{{ r.url }}">{{ r.titre }}</a>{% if r.extrait %}<div class="discret">{{ r.extrait }}</div>{% endif %}</li>
+{% else %}{% if q %}<li class="vide">Aucun résultat.</li>{% endif %}{% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titre %}{{ RUBRIQUES[rubrique] }}{% endblock %}
+{% block contenu %}
+<div class="entete-page"><h1>{{ RUBRIQUES[rubrique] }}</h1>{% if rubrique == 'documentation' %}<div class="actions"><a class="bouton secondaire" href="/dossiers">Dossiers de contrôle</a></div>{% endif %}</div>
+<div class="grille grille-2">
+  {% for c in cartes %}
+  <div class="carte">
+    <h2><a href="/elements/{{ c.type.code }}">{{ c.type.libelle_pluriel }}</a></h2>
+    <p>{{ c.nombre }} élément(s) actif(s){% if c.manquants %} · <span class="manque">{{ c.manquants }} champ(s) non renseigné(s)</span>{% endif %}</p>
+    {% if c.type.aide %}<p class="discret">{{ c.type.aide }}</p>{% endif %}
+    <a class="bouton secondaire petit" href="/elements/{{ c.type.code }}">Ouvrir</a>
+    {% if c.type.registre %}<a class="bouton secondaire petit" href="/elements/{{ c.type.code }}/registre">{{ c.type.registre_titre }}</a>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

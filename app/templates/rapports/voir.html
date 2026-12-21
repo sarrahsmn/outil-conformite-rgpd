@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as m with context %}
+{% block titre %}{{ c.intitule }}{% endblock %}
+{% block fil %}<a href="/rapports">Rapports</a> › {{ r.id }}{% endblock %}
+{% block contenu %}
+<div class="entete-page">
+  <div><h1>{{ c.intitule }}</h1>
+    <div class="sous-titre">Période du {{ c.periode_debut|date }} au {{ c.periode_fin|date }} · {{ 'détaillé' if c.niveau == 'detaille' else 'agrégé' }} ·
+      {% if r.etat == 'valide' %}<span class="pastille valide">Validé et figé</span> par {{ nom(r.valide_par) }} le {{ r.valide_le|date }}{% else %}<span class="pastille brouillon">Brouillon</span> recalculé à chaque consultation{% endif %}
+      {% if r.confidentialite == 'confidentiel' %}<span class="pastille confidentiel">Confidentiel</span>{% endif %}</div></div>
+  <div class="actions pas-imprimer">
+    {% if peut_ecrire and r.etat != 'valide' %}<a class="bouton" href="/rapports/{{ r.id }}/modifier">Modifier</a>{% endif %}
+    {{ m.exports('/rapports/' ~ r.id ~ '/export', ['pdf', 'docx', 'xlsx', 'json']) }}
+  </div>
+</div>
+{{ m.agent_futur(["Rédiger une proposition de synthèse", "Proposer les réalisations marquantes"]) }}
+{% if r.etat != 'valide' %}<div class="alerte info">Brouillon : les chiffres reflètent l'état actuel des données. À la validation, le contenu est figé et ne changera plus, même si les données évoluent. {{ c.nb_activites }} activité(s) consolidée(s){% if c.nb_exclues %}, {{ c.nb_exclues }} retirée(s) par l'éditeur{% endif %}.</div>{% endif %}
+{% if r.document_id %}<div class="alerte info">Archivé dans la GED : <a href="/documents/{{ r.document_id }}">{{ r.document_id }}</a>.</div>{% endif %}
+<p class="discret">Excel exporte uniquement les tableaux d'indicateurs. Les graphiques sont affichés à l'écran ; les exports contiennent les tableaux de valeurs correspondants.</p>
+
+<div class="carte">
+{% for s in c.sections %}
+  {% if s.niveau == 1 %}<h2>{{ s.titre }}</h2>{% else %}<h3>{{ s.titre }}</h3>{% endif %}
+  {% if s.texte %}<div>{{ s.texte|nl2br }}</div>{% elif s.bloc == 'aucun' %}<p class="vide">Section sans texte.</p>{% endif %}
+  {% if s.bloc in ('activites', 'manuelles') %}
+    {% if s.activites %}
+      <div class="cadre-tableau"><table class="tableau"><thead><tr><th>Type</th><th>Élément</th><th>Actions dans la période</th><th>Statut</th><th>Provenance</th></tr></thead>
+      <tbody>{% for a in s.activites %}<tr><td>{{ a.libelle_type }}</td><td>{% if a.url %}<a href="{{ a.url }}">{{ a.titre }}</a>{% else %}{{ a.titre }}{% endif %} <span class="discret">{{ a.id }}</span></td>
+        <td>{% for k, v in a.actions.items() %}{{ k }} ×{{ v }}{% if not loop.last %}, {% endif %}{% endfor %}{% if a.complements %}<div class="discret">Complété par : {% for x in a.complements %}{{ x.libelle }} ({{ x.date|date }}){% if not loop.last %} ; {% endif %}{% endfor %}</div>{% endif %}</td>
+        <td>{{ a.statut or '—' }}</td><td class="discret">{{ a.provenance }}</td></tr>{% endfor %}</tbody></table></div>
+    {% elif s.agregat %}
+      <table class="tableau"><thead><tr><th>Type d'élément</th><th>Activités</th><th>dont créés dans la période</th></tr></thead><tbody>{% for l in s.agregat %}<tr><td>{{ l[0] }}</td><td>{{ l[1] }}</td><td>{{ l[2] }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="vide">Aucune activité enregistrée dans cette catégorie pour la période.</p>{% endif %}
+  {% elif s.bloc == 'indicateurs' %}
+    {% set inds = s.indicateurs %}{% include "rapports/_indicateurs.html" %}
+  {% elif s.bloc == 'tendance' %}
+    {% set t = s.indicateurs[0] if s.indicateurs else none %}
+    {% if t and t.calculable %}
+      <canvas class="graphique-tendance" height="90" data-libelles='{{ t.tableau.lignes|map(attribute=0)|list|tojson }}' data-valeurs='{{ t.tableau.lignes|map(attribute=1)|list|tojson }}'></canvas>
+      <p class="discret">{{ t.formule }}</p>
+    {% else %}<p class="vide">Non calculable : aucune activité dans la période.</p>{% endif %}
+  {% endif %}
+{% endfor %}
+<h3>Règles de calcul</h3><ul>{% for x in c.regles %}<li class="discret">{{ x }}</li>{% endfor %}</ul>
+</div>
+
+{% if peut_ecrire and r.etat != 'valide' %}
+<div class="carte pas-imprimer"><h3>Valider le rapport</h3>
+  <p>La validation fige le contenu tel qu'affiché ci-dessus. Il ne pourra plus être modifié ni recalculé.</p>
+  <form method="post" action="/rapports/{{ r.id }}/valider" data-confirmer="Valider et figer définitivement ce rapport ?">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label><input type="checkbox" name="archiver_ged" value="1" checked> Archiver la version PDF dans la GED</label>
+    <button class="bouton">Valider et figer</button></form>
+</div>
+{% endif %}
+<div class="carte"><h3>Historique des rapports</h3><ul class="liste-simple">{% for a in autres %}<li><a href="/rapports/{{ a.id }}">{{ a.intitule }}</a> <span class="discret">{{ a.periode_debut|date }} → {{ a.periode_fin|date }} · {{ 'validé' if a.etat == 'valide' else 'brouillon' }}</span></li>{% else %}<li class="vide">Aucun autre rapport.</li>{% endfor %}</ul></div>
+{{ m.bloc_historique(historique, nom) }}
+{% endblock %}
+{% block scripts %}<script src="/static/vendor/chart.umd.min.js"></script><script src="/static/js/graphiques.js"></script>{% endblock %}

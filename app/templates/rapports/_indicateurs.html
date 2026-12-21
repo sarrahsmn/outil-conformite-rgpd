@@ -1,0 +1,14 @@
+<div class="grille grille-3">
+{% for i in inds %}
+  <div class="indicateur">
+    <div class="valeur">{{ i.valeur if i.calculable else '—' }}</div>
+    <div class="libelle">{{ i.libelle }}{% if not i.calculable %} <span class="discret">(non calculable)</span>{% endif %}</div>
+    {% if i.detail %}<div class="discret">{{ i.detail }}</div>{% endif %}
+    <details class="calcul"><summary>Mode de calcul</summary>{{ i.formule }}</details>
+    {% if i.tableau and i.tableau.lignes %}
+      <table class="tableau"><thead><tr>{% for h in i.tableau.entetes %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for l in i.tableau.lignes %}<tr>{% for c in l %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+    {% endif %}
+  </div>
+{% endfor %}
+</div>

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as m with context %}
+{% block titre %}Rapports d'activité du DPO{% endblock %}
+{% block contenu %}
+<div class="entete-page">
+  <div><h1>Rapports d'activité du DPO</h1><div class="sous-titre">Consolidation des activités enregistrées dans l'outil sur une période, avec un plan et des indicateurs choisis.</div></div>
+  <div class="actions">{% if peut_ecrire %}<a class="bouton" href="/rapports/nouveau">Nouveau rapport</a>{% endif %}<a class="bouton secondaire" href="/rapports/activites">Activités saisies manuellement</a></div>
+</div>
+{{ m.agent_futur(["Rédiger une proposition de synthèse"]) }}
+<div class="cadre-tableau"><table class="tableau">
+<thead><tr><th>Identifiant</th><th>Intitulé</th><th>Période</th><th>État</th><th>Validé par</th><th>Archive GED</th></tr></thead>
+<tbody>{% for r in rapports %}<tr>
+  <td>{{ r.id }}</td><td><a href="/rapports/{{ r.id }}">{{ r.intitule }}</a>{% if r.confidentialite == 'confidentiel' %} <span class="pastille confidentiel">Confidentiel</span>{% endif %}</td>
+  <td>{{ r.periode_debut|date }} → {{ r.periode_fin|date }}</td>
+  <td><span class="pastille {{ r.etat }}">{{ 'Validé (figé)' if r.etat == 'valide' else 'Brouillon' }}</span></td>
+  <td>{% if r.valide_par %}{{ nom(r.valide_par) }} le {{ r.valide_le|date }}{% endif %}</td>
+  <td>{% if r.document_id %}<a href="/documents/{{ r.document_id }}">{{ r.document_id }}</a>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="6" class="vide">Aucun rapport.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

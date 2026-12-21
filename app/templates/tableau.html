@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>Tableau de bord</h1><div class="sous-titre">Indicateurs de suivi de l'activité. Ils ne mesurent ni la conformité, ni la qualité du travail, ni la performance individuelle.</div></div></div>
+<div class="grille grille-3">
+{% for i in indicateurs %}
+  <div class="indicateur">
+    <div class="valeur">{% if i.calculable %}{% if i.lien %}<a href="{{ i.lien }}">{{ i.valeur }}</a>{% else %}{{ i.valeur }}{% endif %}{% else %}—{% endif %}</div>
+    <div class="libelle">{{ i.libelle }}{% if not i.calculable %} <span class="discret">(non calculable)</span>{% endif %}</div>
+    {% if i.detail %}<div class="discret">{{ i.detail }}</div>{% endif %}
+    <details class="calcul"><summary>Mode de calcul</summary>{{ i.calcul }}</details>
+  </div>
+{% endfor %}
+</div>
+<div class="grille grille-2">
+  {% for cle, titre in [('taches', 'Tâches par nature de statut'), ('demande', "Demandes d'exercice de droits par statut"), ('violation', 'Violations par statut'), ('avis', 'Avis RGPD par statut')] %}
+  {% set g = graphiques[cle] %}
+  <div class="carte"><h3>{{ titre }}</h3>
+    {% if g.valeurs and g.valeurs|sum > 0 %}<canvas data-type="doughnut" height="160" data-libelles='{{ g.libelles|tojson }}' data-valeurs='{{ g.valeurs|tojson }}'></canvas>
+    {% else %}<p class="vide">Aucune donnée : graphique non calculable.</p>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+<div class="grille grille-2">
+  <div class="carte"><h3>Tâches en retard</h3>
+    <ul class="liste-simple">{% for t in retard %}<li><a href="/taches/{{ t.id }}">{{ t.intitule }}</a> <span class="pastille retard">échéance {{ t.echeance|date }}</span></li>{% else %}<li class="vide">Aucune tâche en retard.</li>{% endfor %}</ul></div>
+  <div class="carte"><h3>Activité récente</h3>
+    <ul class="liste-simple">{% for r in recents %}<li><span class="discret">{{ r.e.le|date }} · {{ nom(r.e.par) }} · {{ r.e.action|replace('_', ' ') }}</span><br>{{ r.type }} : <a href="{{ r.url }}">{{ r.titre }}</a></li>{% else %}<li class="vide">Aucune activité.</li>{% endfor %}</ul></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/vendor/chart.umd.min.js"></script><script src="/static/js/graphiques.js"></script>{% endblock %}

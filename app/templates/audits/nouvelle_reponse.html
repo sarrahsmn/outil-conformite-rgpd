@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titre %}Saisir les réponses d'un service{% endblock %}
+{% block fil %}<a href="/elements/campagne_audit/{{ c.id }}">{{ c.intitule }}</a> › Nouvelle saisie{% endblock %}
+{% block contenu %}
+<div class="carte" style="max-width:640px"><h1>Saisir les réponses d'un service</h1>
+{% if not q %}<div class="alerte attention">Aucun questionnaire n'est associé à cette campagne. <a href="/elements/campagne_audit/{{ c.id }}/modifier">Modifier la campagne</a>.</div>{% else %}
+<p class="discret">Questionnaire : {{ q.intitule }} (v{{ q.version }}, {{ q.extra.get('lignes', [])|length }} questions).</p>
+<form method="post" class="formulaire"><input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if services %}<label>Service<select name="service_id"><option value="">—</option>{% for s in services %}<option value="{{ s.id }}">{{ s.libelle }}</option>{% endfor %}</select></label>{% endif %}
+  <label>{{ 'ou ' if services }}Service (saisie libre, si le référentiel est vide)<input type="text" name="service_libre"></label>
+  <button class="bouton">Créer la saisie</button></form>
+{% endif %}</div>
+{% endblock %}

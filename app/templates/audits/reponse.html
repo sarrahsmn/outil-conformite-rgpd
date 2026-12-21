@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as m with context %}
+{% block titre %}{{ r.intitule }}{% endblock %}
+{% block fil %}<a href="/audits">Audits</a> › <a href="/elements/campagne_audit/{{ c.id }}">{{ c.intitule }}</a> › {{ r.id }}{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>{{ r.intitule }}</h1><div class="sous-titre">{{ nb_rep }} / {{ questions|length }} question(s) traitée(s) · questionnaire {{ q.id if q else '?' }} v{{ r.extra.get('questionnaire_version') }}{% if q and q.version != r.extra.get('questionnaire_version') %} <span class="pastille a-valider">questionnaire modifié depuis</span>{% endif %}</div></div></div>
+{{ m.agent_futur(["Évaluer la conformité", "Identifier les éléments manquants"]) }}
+<form method="post" class="formulaire"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="revision" value="{{ r.revision }}">
+{% set rub = namespace(v=None) %}
+{% for x in questions %}{% set v = normaliser(reps.get(x.id)) %}{% set k = x.id %}
+  {% if x.rubrique and x.rubrique != rub.v %}<h2>{{ x.rubrique }}</h2>{% set rub.v = x.rubrique %}{% endif %}
+  <div class="champ-form carte">
+    <label class="titre">{{ x.libelle }}{% if x.obligatoire %} *{% endif %} {{ m.pastille_statut_champ(v.statut) }}</label>
+    {% if x.aide %}<div class="aide">{{ x.aide }}</div>{% endif %}
+    {% if not peut_ecrire %}<div>{{ v.valeur or 'Non répondu' }}</div>{% else %}
+    {% if x.type_reponse == 'texte_long' %}<textarea name="r__{{ k }}" rows="3">{{ v.valeur or '' }}</textarea>
+    {% elif x.type_reponse == 'date' %}<input type="date" name="r__{{ k }}" value="{{ v.valeur or '' }}">
+    {% elif x.type_reponse == 'booleen' %}<select name="r__{{ k }}"><option value="">— Non répondu —</option><option {{ 'selected' if v.valeur == 'Oui' }}>Oui</option><option {{ 'selected' if v.valeur == 'Non' }}>Non</option></select>
+    {% elif x.type_reponse == 'liste' %}<select name="r__{{ k }}"><option value="">— Non répondu —</option>{% for o in (x.options or '').split(';') if o.strip() %}<option {{ 'selected' if v.valeur == o.strip() }}>{{ o.strip() }}</option>{% endfor %}</select>
+    {% else %}<input type="text" name="r__{{ k }}" value="{{ v.valeur or '' }}">{% endif %}
+    <label class="discret"><input type="checkbox" name="na__{{ k }}" value="1" data-na="na-{{ k }}" {{ 'checked' if v.statut == 'non_applicable' }}> Non applicable</label>
+    <div id="na-{{ k }}" {{ 'hidden' if v.statut != 'non_applicable' }}><input type="text" name="just__{{ k }}" value="{{ v.justification or '' }}" placeholder="Justification"></div>
+    <div class="grille grille-2"><input type="text" name="com__{{ k }}" value="{{ (reps.get(k) or {}).get('commentaire') or '' }}" placeholder="Commentaire"><input type="text" name="src__{{ k }}" value="{{ v.sources[0].extrait if v.sources else '' }}" placeholder="Origine de la réponse (ex. échange avec le service le …)"></div>
+    {% endif %}
+  </div>
+{% else %}<p class="vide">Le questionnaire ne contient aucune question.</p>{% endfor %}
+{% if peut_ecrire and questions %}<button class="bouton">Enregistrer les réponses</button>{% endif %}
+</form>
+{{ m.bloc_historique(historique, nom) }}
+{% endblock %}

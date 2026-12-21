@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as m with context %}
+{% block titre %}{{ t.libelle_pluriel }}{% endblock %}
+{% block fil %}<a href="/">Accueil</a> › {{ RUBRIQUES[t.rubrique] }}{% endblock %}
+{% block contenu %}
+<div class="entete-page">
+  <div><h1>{{ t.libelle_pluriel }}</h1>{% if t.aide %}<div class="sous-titre">{{ t.aide }}</div>{% endif %}</div>
+  <div class="actions">
+    {% if peut_ecrire %}<a class="bouton" href="/elements/{{ t.code }}/nouveau{% if parent %}?parent={{ parent }}{% endif %}">Nouveau</a>{% endif %}
+    {% if t.registre %}<a class="bouton secondaire" href="/elements/{{ t.code }}/registre">{{ t.registre_titre }}</a>{% endif %}
+  </div>
+</div>
+{% if modele and modele.etat == 'brouillon_a_valider' %}<div class="alerte info">Le modèle de champs « {{ modele.intitule }} » est un brouillon à valider par le DPO. {{ modele.note or '' }}</div>{% endif %}
+<form class="barre-filtres" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Rechercher dans ces éléments">
+  {% if statuts %}<select name="statut"><option value="">Tous les statuts</option>{% for s in statuts %}<option value="{{ s.id }}" {{ 'selected' if s.id == statut }}>{{ s.libelle }}</option>{% endfor %}</select>{% endif %}
+  <select name="tri"><option value="modifie" {{ 'selected' if tri=='modifie' }}>Modifiés récemment</option><option value="intitule" {{ 'selected' if tri=='intitule' }}>Intitulé</option><option value="id" {{ 'selected' if tri=='id' }}>Identifiant</option><option value="cree" {{ 'selected' if tri=='cree' }}>Créés récemment</option></select>
+  <label><input type="checkbox" name="archives" value="1" {{ 'checked' if archives }}> Archives</label>
+  {% if parent %}<input type="hidden" name="parent" value="{{ parent }}">{% endif %}
+  <button class="bouton secondaire petit">Filtrer</button>
+</form>
+<div class="cadre-tableau"><table class="tableau">
+  <thead><tr><th>Identifiant</th><th>Intitulé</th>{% if t.parent %}<th>{{ TYPES[t.parent].libelle }}</th>{% endif %}<th>Statut</th><th>Responsable</th><th>Complétude</th><th>Validation</th><th>Modifié le</th></tr></thead>
+  <tbody>
+  {% for l in lignes %}
+    <tr>
+      <td>{{ l.obj.id }}</td>
+      <td><a href="/elements/{{ t.code }}/{{ l.obj.id }}">{{ l.obj.intitule }}</a>{% if l.obj.confidentialite == 'confidentiel' %} <span class="pastille confidentiel">Confidentiel</span>{% endif %}</td>
+      {% if t.parent %}<td>{% if l.parent %}<a href="/elements/{{ t.parent }}/{{ l.parent.id }}">{{ l.parent.intitule }}</a>{% endif %}</td>{% endif %}
+      <td>{{ l.statut or '—' }}</td>
+      <td>{{ l.responsable }}</td>
+      <td>{% if l.compte.total %}{{ l.compte.renseigne }} renseigné(s) · <span class="{{ 'manque' if l.compte.manquant }}">{{ l.compte.manquant }} manquant(s)</span> · {{ l.compte.non_applicable }} N/A{% else %}—{% endif %}</td>
+      <td><span class="pastille {{ l.obj.etat_validation }}">{{ 'Validé' if l.obj.etat_validation == 'valide' else 'Brouillon' }}</span> v{{ l.obj.version }}</td>
+      <td>{{ l.obj.modifie_le|date }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="vide">Aucun élément{% if q or statut %} pour ces critères{% endif %}.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+<p class="discret">« Manquant » signifie seulement que l'information n'a pas été saisie : ce n'est pas un constat de non-conformité.</p>
+{% endblock %}

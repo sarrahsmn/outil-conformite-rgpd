@@ -1,0 +1,61 @@
+{% macro pastille_statut_champ(statut) -%}
+<span class="pastille {{ statut }}">{{ STATUTS_CHAMP[statut] }}</span>
+{%- endmacro %}
+
+{% macro agent_futur(fonctions) -%}
+{% if fonctions %}
+<div class="agent-futur">
+  {% for f in fonctions %}<button class="bouton secondaire petit" disabled title="Prévu en phase 2 : agent IA hébergé par l'EFREI, avec validation humaine">{{ f }}</button>{% endfor %}
+  <small>Prévu en phase 2 – aucune IA n'est intégrée au prototype.</small>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro exports(base, formats) -%}
+{% for f in formats %}<a class="bouton secondaire petit" href="{{ base }}/{{ f }}">{{ {'pdf':'PDF','docx':'Word','xlsx':'Excel','json':'JSON','zip':'ZIP'}[f] }}</a> {% endfor %}
+{%- endmacro %}
+
+{% macro bloc_liens(liens, a_type, a_id, retour, peut_modifier) -%}
+<div class="carte" id="liens">
+  <h3>Éléments liés</h3>
+  {% if liens %}
+  <ul class="liste-simple">
+    {% for l in liens %}
+    <li><span class="discret">{{ l.libelle_type }}</span> · <a href="{{ l.url }}">{{ l.titre }}</a> <span class="discret">({{ l.id }})</span>
+      {% if peut_modifier %}
+      <form method="post" action="/liens/supprimer" style="display:inline" data-confirmer="Retirer ce lien ?">
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="a_type" value="{{ a_type }}"><input type="hidden" name="a_id" value="{{ a_id }}">
+        <input type="hidden" name="b_type" value="{{ l.type }}"><input type="hidden" name="b_id" value="{{ l.id }}"><input type="hidden" name="retour" value="{{ retour }}">
+        <button class="bouton-lien" title="Retirer le lien">✕</button></form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="vide">Aucun élément lié.</p>{% endif %}
+  {% if peut_modifier %}
+  <form method="post" action="/liens/ajouter" class="ligne-form">
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="a_type" value="{{ a_type }}"><input type="hidden" name="a_id" value="{{ a_id }}"><input type="hidden" name="retour" value="{{ retour }}">
+    <input type="text" name="b" placeholder="Identifiant à lier (ex. ft-0001, doc-0002, tch-0003, prj-0001)" required>
+    <button class="bouton petit">Lier</button>
+  </form>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro bloc_historique(historique, nom) -%}
+<details class="carte"><summary><strong>Historique des modifications ({{ historique|length }})</strong></summary>
+<ul class="chronologie">
+  {% for e in historique %}
+  <li><strong>{{ e.le|date }}</strong> · {{ nom(e.par) or 'Système' }} · {{ e.action|replace('_',' ') }}{% if e.detail %} – {{ e.detail }}{% endif %}
+    {% if e.changements %}<ul>{% for c in e.changements[:15] %}<li class="discret">{{ c.champ }} modifié</li>{% endfor %}{% if e.changements|length > 15 %}<li class="discret">… {{ e.changements|length - 15 }} autres</li>{% endif %}</ul>{% endif %}
+  </li>
+  {% else %}<li class="vide">Aucun événement.</li>{% endfor %}
+</ul></details>
+{%- endmacro %}
+
+{% macro bloc_commentaires(commentaires, action, nom, peut) -%}
+<div class="carte" id="commentaires"><h3>Commentaires</h3>
+  {% for c in commentaires %}<div class="liste-simple"><strong>{{ nom(c.auteur_id) }}</strong> <span class="discret">{{ c.cree_le|date }}</span><div>{{ c.texte|nl2br }}</div></div>{% else %}<p class="vide">Aucun commentaire.</p>{% endfor %}
+  {% if peut %}<form method="post" action="{{ action }}"><input type="hidden" name="csrf" value="{{ csrf }}"><textarea name="texte" rows="2" placeholder="Ajouter un commentaire" required></textarea><button class="bouton petit">Publier</button></form>{% endif %}
+</div>
+{%- endmacro %}

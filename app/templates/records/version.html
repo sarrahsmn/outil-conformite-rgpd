@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titre %}Version {{ v.numero }} – {{ obj.intitule }}{% endblock %}
+{% block fil %}<a href="/elements/{{ t.code }}">{{ t.libelle_pluriel }}</a> › <a href="/elements/{{ t.code }}/{{ obj.id }}">{{ obj.id }}</a> › Version {{ v.numero }}{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>Version {{ v.numero }} validée</h1><div class="sous-titre">{{ obj.intitule }} · validée le {{ v.cree_le|date }} par {{ nom(v.cree_par) }}{% if v.commentaire %} · « {{ v.commentaire }} »{% endif %}</div></div>
+<div class="actions">{% for f in t.exports %}<a class="bouton secondaire petit" href="/elements/{{ t.code }}/{{ obj.id }}/export/{{ f }}?version={{ v.numero }}">{{ f|upper }}</a> {% endfor %}</div></div>
+<div class="cadre-tableau"><table class="tableau">
+<thead><tr><th>Champ</th><th>Version {{ v.numero }}</th><th>Actuel (v{{ obj.version }})</th></tr></thead>
+<tbody>{% for c in comparaison %}<tr class="{{ 'diff-change' if c.change }}"><td>{{ c.libelle }}</td><td>{{ c.version|nl2br }}</td><td>{{ c.actuel|nl2br }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="discret">Les lignes surlignées ont changé depuis cette version.</p>
+{% endblock %}

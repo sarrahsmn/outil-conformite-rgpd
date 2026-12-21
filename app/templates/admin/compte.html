@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titre %}Mon compte{% endblock %}
+{% block contenu %}
+<div class="carte" style="max-width:520px"><h1>Mon compte</h1>
+<p>{{ utilisateur.nom_affiche }} · {{ ROLES[utilisateur.role] }}</p>
+<form method="post" action="/compte/mot-de-passe" class="formulaire"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Mot de passe actuel<input type="password" name="actuel" required autocomplete="current-password"></label>
+<label>Nouveau mot de passe (12 caractères minimum)<input type="password" name="nouveau" required minlength="12" autocomplete="new-password"></label>
+<label>Confirmation<input type="password" name="confirmation" required minlength="12" autocomplete="new-password"></label>
+<button class="bouton">Changer le mot de passe</button></form></div>
+{% endblock %}

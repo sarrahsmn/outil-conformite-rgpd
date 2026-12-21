@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titre %}{{ 'Modifier le projet' if p else 'Nouveau projet' }}{% endblock %}
+{% block contenu %}
+<form method="post" class="formulaire carte" action="{{ '/projets/' ~ p.id ~ '/modifier' if p else '/projets/nouveau' }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">{% if p %}<input type="hidden" name="revision" value="{{ p.revision }}">{% endif %}
+  <h1>{{ 'Modifier : ' ~ p.intitule if p else 'Nouveau projet' }}</h1>
+  <label>Intitulé<input type="text" name="intitule" value="{{ p.intitule if p else '' }}" required maxlength="300"></label>
+  <label>Description<textarea name="description" rows="3">{{ p.description if p and p.description else '' }}</textarea></label>
+  <label>Objectifs<textarea name="objectifs" rows="3">{{ p.objectifs if p and p.objectifs else '' }}</textarea></label>
+  <div class="grille grille-3">
+    <label>Statut<select name="statut_id"><option value="">—</option>{% for s in statuts %}<option value="{{ s.id }}" {{ 'selected' if p and p.statut_id == s.id }}>{{ s.libelle }}</option>{% endfor %}</select></label>
+    <label>Début<input type="date" name="date_debut" value="{{ p.date_debut if p and p.date_debut else '' }}"></label>
+    <label>Fin<input type="date" name="date_fin" value="{{ p.date_fin if p and p.date_fin else '' }}"></label>
+    <label>Responsable<select name="responsable_id"><option value="">—</option>{% for u in utilisateurs %}<option value="{{ u.id }}" {{ 'selected' if p and p.responsable_id == u.id }}>{{ u.nom_affiche }}</option>{% endfor %}</select></label>
+    <label>Participants<select name="participant_ids" multiple size="3">{% for u in utilisateurs %}<option value="{{ u.id }}" {{ 'selected' if p and u.id in p.participant_ids }}>{{ u.nom_affiche }}</option>{% endfor %}</select></label>
+    <label>Confidentialité<select name="confidentialite">{% for k, lib in CONFIDENTIALITE.items() %}<option value="{{ k }}" {{ 'selected' if p and p.confidentialite == k }}>{{ lib }}</option>{% endfor %}</select></label>
+  </div>
+  <div class="champ-form"><strong>Jalons</strong>
+    {% for j in (p.jalons if p else []) + [{}, {}] %}<div class="ligne-form"><input type="date" name="jalon_date" value="{{ j.date or '' }}"><input type="text" name="jalon_libelle" value="{{ j.libelle or '' }}" placeholder="Libellé du jalon"></div>{% endfor %}
+    <span class="aide">Videz une ligne pour retirer un jalon. Enregistrez pour obtenir de nouvelles lignes.</span>
+  </div>
+  <button class="bouton">Enregistrer</button>
+</form>
+{% endblock %}

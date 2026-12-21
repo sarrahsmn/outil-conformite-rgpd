@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titre %}Activités saisies manuellement{% endblock %}
+{% block fil %}<a href="/rapports">Rapports</a> › Activités saisies{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>Activités saisies manuellement</h1><div class="sous-titre">Pour les activités qui n'existent dans aucun module (réunion, échange, intervention…). Si l'activité concerne un élément déjà suivi dans l'outil, indiquez son identifiant : elle le complétera sans être comptée deux fois.</div></div></div>
+{% if peut_ecrire %}
+<div class="carte"><h2>Ajouter une activité</h2>
+<form method="post" class="formulaire"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="grille grille-3">
+    <label>Date<input type="date" name="date" required></label>
+    <label>Catégorie<select name="categorie">{% for k, (lib, _t) in categories.items() %}<option value="{{ k }}" {{ 'selected' if k == 'autre' }}>{{ lib }}</option>{% endfor %}</select></label>
+    <label>Durée (heures, facultatif)<input type="text" name="duree_h" inputmode="decimal"></label>
+  </div>
+  <label>Libellé<input type="text" name="libelle" required maxlength="300"></label>
+  <label>Description<textarea name="description" rows="2"></textarea></label>
+  <label>Élément déjà suivi concerné (facultatif)<input type="text" name="objet" placeholder="Ex. avis-0002, prj-0001"></label>
+  <label><input type="checkbox" name="confidentiel" value="1"> Confidentielle (n'apparaîtra que par son identifiant dans les rapports)</label>
+  <button class="bouton">Ajouter</button>
+</form></div>
+{% endif %}
+<div class="cadre-tableau"><table class="tableau">
+<thead><tr><th>Date</th><th>Libellé</th><th>Catégorie</th><th>Élément rattaché</th><th>Durée</th><th>Saisie par</th><th></th></tr></thead>
+<tbody>{% for a in activites %}<tr id="{{ a.id }}">
+  <td>{{ a.date|date }}</td><td>{{ a.libelle }}{% if a.confidentialite == 'confidentiel' %} <span class="pastille confidentiel">Confidentiel</span>{% endif %}{% if a.description %}<div class="discret">{{ a.description }}</div>{% endif %}</td>
+  <td>{{ categories[a.categorie][0] if a.categorie in categories else a.categorie }}</td><td>{{ a.objet_id or '—' }}</td><td>{{ a.duree_h or '' }}</td><td>{{ nom(a.cree_par) }}</td>
+  <td>{% if peut_ecrire %}<form method="post" action="/rapports/activites/{{ a.id }}/supprimer" data-confirmer="Supprimer cette activité ?"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bouton-lien">Supprimer</button></form>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="7" class="vide">Aucune activité saisie.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

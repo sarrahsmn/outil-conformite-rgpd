@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titre %}Nouveau rapport{% endblock %}
+{% block fil %}<a href="/rapports">Rapports</a> › Nouveau{% endblock %}
+{% block contenu %}
+<div class="carte" style="max-width:640px"><h1>Nouveau rapport d'activité</h1>
+<form method="post" class="formulaire"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>Intitulé<input type="text" name="intitule" required maxlength="300" placeholder="Ex. Rapport d'activité annuel"></label>
+  <div class="grille grille-2"><label>Début de période<input type="date" name="debut" value="{{ debut }}" required></label><label>Fin de période<input type="date" name="fin" value="{{ fin }}" required></label></div>
+  <label>Reprendre le plan d'un rapport existant (facultatif)<input type="text" name="reprendre_plan" placeholder="Identifiant, ex. rap-0001"></label>
+  <p class="discret">Sans reprise, un plan de départ est proposé (introduction, synthèse chiffrée, activités par catégorie, réalisations, difficultés, actions restantes). Il est entièrement modifiable. Les textes ne sont jamais rédigés par l'outil.</p>
+  <button class="bouton">Créer le brouillon</button>
+</form></div>
+{% endblock %}

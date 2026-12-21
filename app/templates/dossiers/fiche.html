@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as m with context %}
+{% block titre %}{{ d.intitule }}{% endblock %}
+{% block fil %}<a href="/dossiers">Dossiers de contrôle</a> › {{ d.id }}{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>{{ d.intitule }}</h1><div class="sous-titre">{{ d.id }}{% if d.extra.get('objet') %} · {{ d.extra.get('objet') }}{% endif %}{% if d.confidentialite == 'confidentiel' %} <span class="pastille confidentiel">Confidentiel</span>{% endif %}</div></div>
+<div class="actions"><a class="bouton" href="/dossiers/{{ d.id }}/zip">Exporter en ZIP</a></div></div>
+<p class="discret">L'archive contient un sommaire PDF, l'export PDF et JSON de chaque élément (version actuelle) et le fichier en vigueur de chaque document, avec un manifeste (empreintes SHA-256). Seuls les éléments que vous pouvez voir sont inclus.</p>
+<div class="carte"><table class="tableau"><thead><tr><th>Type</th><th>Élément</th><th>État</th><th></th></tr></thead><tbody>
+{% for e in elements %}<tr><td>{{ e.libelle_type }}</td><td>{% if e.visible %}<a href="{{ e.url }}">{{ e.titre }}</a>{% else %}<span class="discret">{{ e.id }} (non visible ou supprimé)</span>{% endif %}</td>
+<td>{% if e.visible and e.obj.etat_validation is defined %}<span class="pastille {{ e.obj.etat_validation }}">{{ 'Validé' if e.obj.etat_validation == 'valide' else 'Brouillon' }} v{{ e.obj.version }}</span>{% elif e.visible %}v{{ e.obj.version_en_vigueur or '—' }}{% endif %}</td>
+<td>{% if peut_ecrire %}<form method="post" action="/dossiers/{{ d.id }}/elements"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="retirer" value="{{ e.id }}"><button class="bouton-lien">Retirer</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="vide">Dossier vide.</td></tr>{% endfor %}</tbody></table>
+{% if peut_ecrire %}<form method="post" action="/dossiers/{{ d.id }}/elements" class="ligne-form"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="text" name="ids" placeholder="Identifiants à ajouter, séparés par des espaces (ex. ft-0001 aipd-0002 doc-0003)" required><button class="bouton petit">Ajouter</button></form>{% endif %}
+</div>
+{{ m.bloc_historique(historique, nom) }}
+{% endblock %}

@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "element.schema.json",
+  "title": "Élément métier (export JSON)",
+  "description": "Forme d'échange d'un élément (fiche de traitement, AIPD, demande, avis, contrat…). Produite par /api/elements/{type}/{id} et par les exports JSON.",
+  "type": "object",
+  "required": [
+    "meta",
+    "intitule",
+    "champs",
+    "version",
+    "etat_validation"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": [
+        "schema",
+        "version_schema",
+        "id"
+      ],
+      "properties": {
+        "schema": {
+          "type": "string",
+          "description": "Code du type d'élément."
+        },
+        "version_schema": {
+          "const": "1.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z]+-\\d{4,}$"
+        },
+        "cree_le": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cree_par": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "modifie_le": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "modifie_par": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "donnees_fictives": {
+          "type": "boolean"
+        }
+      }
+    },
+    "intitule": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "etat_validation": {
+      "enum": [
+        "brouillon",
+        "valide"
+      ]
+    },
+    "statut_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "parent_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "confidentialite": {
+      "enum": [
+        "interne",
+        "confidentiel"
+      ]
+    },
+    "champs": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "champ.schema.json"
+      }
+    },
+    "extra": {
+      "type": "object",
+      "description": "Lignes de tableau (analyse contractuelle, questionnaire, quiz…) : {lignes: [{id, …}]}."
+    },
+    "modele": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "liens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "id"
+        ]
+      }
+    }
+  }
+}

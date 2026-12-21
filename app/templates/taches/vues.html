@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block titre %}Gestion de projet – {{ VUES[vue] }}{% endblock %}
+{% block entete %}{% if vue == 'gantt' %}<link rel="stylesheet" href="/static/vendor/frappe-gantt.css">{% endif %}{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>Gestion de projet</h1><div class="sous-titre">Tâches de l'équipe RGPD, avec leurs liens vers les éléments métier.</div></div>
+<div class="actions">{% if peut_ecrire %}<a class="bouton" href="/taches/nouvelle{% if p.get('projet') %}?projet={{ p.get('projet') }}{% endif %}">Nouvelle tâche</a>{% endif %}<a class="bouton secondaire" href="/projets">Projets</a></div></div>
+<div class="onglets">{% for k, lib in VUES.items() %}<a href="?{% for pk, pv in p.items() if pk != 'vue' %}{{ pk }}={{ pv|urlencode }}&{% endfor %}vue={{ k }}" class="{{ 'actif' if k == vue }}">{{ lib }}</a>{% endfor %}</div>
+<form class="barre-filtres" method="get"><input type="hidden" name="vue" value="{{ vue }}">
+  <input type="search" name="q" value="{{ p.get('q','') }}" placeholder="Rechercher">
+  <select name="projet"><option value="">Tous les projets</option>{% for pr in projets %}<option value="{{ pr.id }}" {{ 'selected' if p.get('projet') == pr.id }}>{{ pr.intitule }}</option>{% endfor %}</select>
+  <select name="responsable"><option value="">Tous les responsables</option>{% for u in utilisateurs %}<option value="{{ u.id }}" {{ 'selected' if p.get('responsable') == u.id }}>{{ u.nom_affiche }}</option>{% endfor %}</select>
+  <select name="statut"><option value="">Tous les statuts</option>{% for s in statuts %}<option value="{{ s.id }}" {{ 'selected' if p.get('statut') == s.id }}>{{ s.libelle }}</option>{% endfor %}</select>
+  {% if categories %}<select name="categorie"><option value="">Toutes catégories</option>{% for s in categories %}<option value="{{ s.id }}" {{ 'selected' if p.get('categorie') == s.id }}>{{ s.libelle }}</option>{% endfor %}</select>{% endif %}
+  <select name="priorite"><option value="">Toutes priorités</option>{% for s in priorites %}<option value="{{ s.id }}" {{ 'selected' if p.get('priorite') == s.id }}>{{ s.libelle }}</option>{% endfor %}</select>
+  <label><input type="checkbox" name="retard" value="1" {{ 'checked' if p.get('retard') }}> En retard</label>
+  <label><input type="checkbox" name="archives" value="1" {{ 'checked' if p.get('archives') }}> Archives</label>
+  <button class="bouton secondaire petit">Filtrer</button>
+</form>
+
+{% if vue == 'tableau' %}
+<div class="cadre-tableau"><table class="tableau">
+<thead><tr><th>Id</th><th>Tâche</th><th>Projet</th><th>Statut</th><th>Priorité</th><th>Responsable</th><th>Début</th><th>Échéance</th><th>Checklist</th><th>Estimé / passé (h)</th></tr></thead>
+<tbody>{% for l in lignes %}{% set t = l.t %}<tr>
+  <td>{{ t.id }}</td><td><a href="/taches/{{ t.id }}">{{ t.intitule }}</a>{% if t.jalon %} ◆{% endif %}{% for e in t.etiquettes %} <span class="etiquette">{{ e }}</span>{% endfor %}</td>
+  <td>{% if l.projet %}<a href="/projets/{{ l.projet.id }}">{{ l.projet.intitule }}</a>{% endif %}</td>
+  <td><span class="pastille {{ l.nature or '' }}">{{ l.statut or '—' }}</span></td><td>{{ l.priorite }}</td><td>{{ l.responsable }}</td>
+  <td>{{ t.date_debut|date }}</td><td>{% if l.retard %}<span class="pastille retard">{{ t.echeance|date }}</span>{% else %}{{ t.echeance|date }}{% endif %}</td>
+  <td>{% if l.checklist[1] %}{{ l.checklist[0] }}/{{ l.checklist[1] }}{% endif %}</td><td>{{ t.temps_estime_h if t.temps_estime_h is not none else '—' }} / {{ t.temps_passe_h if t.temps_passe_h is not none else '—' }}</td>
+</tr>{% else %}<tr><td colspan="10" class="vide">Aucune tâche.</td></tr>{% endfor %}</tbody></table></div>
+
+{% elif vue == 'kanban' %}
+<p class="discret">Glissez une carte d'une colonne à l'autre pour changer son statut. Le changement est enregistré et tracé.</p>
+<div class="kanban">
+  {% for col in colonnes %}
+  <div class="kanban-colonne"><h3>{{ col.statut.libelle }} <span class="discret">({{ col.lignes|length }})</span></h3>
+    <div class="kanban-liste" data-statut="{{ col.statut.id }}">
+      {% for l in col.lignes %}<div class="kanban-carte" data-id="{{ l.t.id }}" data-revision="{{ l.t.revision }}" data-modifiable="{{ 1 if l.modifiable else 0 }}">
+        <a href="/taches/{{ l.t.id }}">{{ l.t.intitule }}</a>
+        <div class="meta">{{ l.responsable }}{% if l.t.echeance %} · <span class="{{ 'manque' if l.retard }}">{{ l.t.echeance|date }}</span>{% endif %}{% if l.priorite %} · {{ l.priorite }}{% endif %}</div>
+      </div>{% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% if sans_statut %}<div class="alerte attention">{{ sans_statut|length }} tâche(s) sans statut reconnu : {% for l in sans_statut %}<a href="/taches/{{ l.t.id }}">{{ l.t.id }}</a> {% endfor %}</div>{% endif %}
+
+{% elif vue == 'calendrier' %}
+{% if sans_date %}<p class="discret">{{ sans_date }} tâche(s) sans date de début ni échéance ne sont pas affichées.</p>{% endif %}
+<div class="carte"><div id="calendrier"></div></div>
+<script type="application/json" id="donnees-vue">{{ donnees|safe }}</script>
+
+{% elif vue == 'gantt' %}
+<p class="discret">Seules les tâches ayant une date de début et une échéance sont affichées ({{ sans_dates }} tâche(s) écartée(s)). Les flèches représentent les dépendances. Déplacer une barre modifie les dates de la tâche.</p>
+<div class="carte" id="gantt-cadre"><svg id="gantt"></svg></div>
+<script type="application/json" id="donnees-vue">{{ donnees|safe }}</script>
+
+{% elif vue == 'charge' %}
+<div class="alerte info">Charge planifiée : somme des temps estimés des tâches non terminées, placée dans la semaine de leur échéance (les tâches en retard sont comptées dans la semaine en cours). C'est un outil de répartition du travail, pas une évaluation des personnes.</div>
+<div class="cadre-tableau"><table class="tableau charge-grille">
+<thead><tr><th>Personne</th>{% for s in semaines %}<th>Sem. du {{ s|date }}</th>{% endfor %}<th>Plus tard / sans échéance</th><th>Sans estimation</th></tr></thead>
+<tbody>{% for pe in personnes %}<tr><td>{{ pe.nom_affiche }}</td>
+  {% for s in semaines %}{% set h = grille[pe.id][s] %}<td class="cellule">{% if h %}<div class="charge-barre"><span class="estime" style="width:{{ [h * 100 / 35, 100]|min }}%"></span></div>{{ h|round(1) }} h{% endif %}</td>{% endfor %}
+  <td>{{ hors_periode[pe.id]|round(1) if hors_periode[pe.id] else '' }}</td><td>{{ sans_estimation[pe.id] or '' }}</td></tr>
+{% else %}<tr><td colspan="{{ semaines|length + 3 }}" class="vide">Aucune tâche non terminée avec un responsable.</td></tr>{% endfor %}</tbody></table></div>
+<p class="discret">La barre représente la part d'une semaine de 35 h, à titre visuel seulement.</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if vue == 'kanban' %}<script src="/static/vendor/Sortable.min.js"></script>{% endif %}
+{% if vue == 'calendrier' %}<script src="/static/vendor/fullcalendar.global.min.js"></script><script src="/static/vendor/fullcalendar-fr.global.min.js"></script>{% endif %}
+{% if vue == 'gantt' %}<script src="/static/vendor/frappe-gantt.umd.js"></script>{% endif %}
+<script src="/static/js/vues.js"></script>
+{% endblock %}

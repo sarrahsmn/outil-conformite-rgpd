@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titre %}Administration{% endblock %}
+{% block contenu %}
+<div class="entete-page"><h1>Administration</h1><div class="actions"><a class="bouton secondaire" href="/admin/journal">Journal</a><a class="bouton secondaire" href="/admin/sauvegarde.json">Sauvegarde JSON</a></div></div>
+{% if mot_de_passe %}<div class="alerte attention">Mot de passe provisoire (affiché une seule fois, à transmettre en main propre) : <strong>{{ mot_de_passe }}</strong>. La personne le change depuis « Mon compte ».</div>{% endif %}
+<div class="carte"><h2>Comptes locaux</h2>
+<p class="discret">Authentification locale du prototype. L'authentification unique (SSO) de l'établissement sera étudiée avec la DSI lors de la préparation à la production.</p>
+<table class="tableau"><thead><tr><th>Identifiant</th><th>Nom</th><th>Rôle</th><th>Service</th><th>Actif</th><th>Dernière connexion</th><th></th></tr></thead><tbody>
+{% for p in utilisateurs %}{% set f = 'u-' ~ p.id %}<tr>
+  <td>{{ p.identifiant }}</td><td><input type="text" name="nom_affiche" value="{{ p.nom_affiche }}" form="{{ f }}"></td>
+  <td><select name="role" form="{{ f }}">{% for k, lib in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if p.role == k }}>{{ lib }}</option>{% endfor %}</select></td>
+  <td><select name="service_id" form="{{ f }}"><option value="">—</option>{% for s in services %}<option value="{{ s.id }}" {{ 'selected' if p.service_id == s.id }}>{{ s.libelle }}</option>{% endfor %}</select></td>
+  <td><input type="checkbox" name="actif" value="1" form="{{ f }}" {{ 'checked' if p.actif }}></td><td>{{ p.derniere_connexion|date }}</td>
+  <td><form method="post" action="/admin/utilisateurs/{{ p.id }}" id="{{ f }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bouton petit" name="action" value="enregistrer">Enregistrer</button> <button class="bouton secondaire petit" name="action" value="reinitialiser">Réinitialiser le mot de passe</button></form></td>
+</tr>{% endfor %}</tbody></table>
+<form method="post" action="/admin/utilisateurs" class="ligne-form"><input type="hidden" name="csrf" value="{{ csrf }}"><strong>Nouveau compte</strong>
+  <input type="text" name="identifiant" placeholder="Identifiant" required><input type="text" name="nom_affiche" placeholder="Nom affiché">
+  <select name="role">{% for k, lib in ROLES.items() %}<option value="{{ k }}" {{ 'selected' if k == 'membre' }}>{{ lib }}</option>{% endfor %}</select>
+  <button class="bouton petit">Créer</button></form>
+<ul class="discret"><li>Administrateur : tout, y compris comptes, référentiels et modèles.</li><li>Membre de l'équipe RGPD : lecture et écriture sur tout le métier.</li><li>Contributeur : lecture des éléments non confidentiels, modification de ses propres tâches.</li><li>Lecteur : lecture seule des éléments non confidentiels.</li></ul>
+</div>
+<div class="carte"><h2>Modèles de champs</h2><p class="discret">Définissent les champs de chaque type d'élément. Modifier un modèle crée une nouvelle version à valider ; les éléments existants gardent leurs valeurs.</p>
+<table class="tableau"><thead><tr><th>Modèle</th><th>Version</th><th>Champs</th><th>État</th></tr></thead><tbody>{% for m in modeles %}<tr><td><a href="/admin/modeles/{{ m.id }}">{{ m.intitule }}</a></td><td>{{ m.version }}</td><td>{{ m.champs|length }}</td><td><span class="pastille {{ m.etat }}">{{ 'Validé' if m.etat == 'valide' else 'Brouillon à valider' }}</span></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

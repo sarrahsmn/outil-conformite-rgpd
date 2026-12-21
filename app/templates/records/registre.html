@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as m with context %}
+{% block titre %}{{ rep.titre }}{% endblock %}
+{% block fil %}<a href="/elements/{{ t.code }}">{{ t.libelle_pluriel }}</a> › Registre{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>{{ rep.titre }}</h1><div class="sous-titre">{{ rep.meta[0][1] }} élément(s) visibles pour vous. Les champs vides sont affichés « Non renseigné ».</div></div>
+<div class="actions">{{ m.exports('/elements/' ~ t.code ~ '/registre', t.registre) }}</div></div>
+{% set tab = rep.sections[0].tableau %}
+<div class="cadre-tableau"><table class="tableau">
+<thead><tr>{% for h in tab.entetes %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+<tbody>{% for l in tab.lignes %}<tr>{% for c in l %}<td class="{{ 'vide' if c == 'Non renseigné' }}">{% if loop.first %}<a href="/elements/{{ t.code }}/{{ c }}">{{ c }}</a>{% else %}{{ c|nl2br }}{% endif %}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{ tab.entetes|length }}" class="vide">Registre vide.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

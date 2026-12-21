@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as m with context %}
+{% block titre %}{{ obj.intitule }}{% endblock %}
+{% block fil %}<a href="/elements/{{ t.code }}">{{ t.libelle_pluriel }}</a>{% if parent %} › <a href="/elements/{{ parent.type }}/{{ parent.id }}">{{ parent.intitule }}</a>{% endif %} › {{ obj.id }}{% endblock %}
+{% block contenu %}
+<div class="entete-page">
+  <div>
+    <h1>{{ obj.intitule }}</h1>
+    <div class="sous-titre">{{ t.libelle }} · {{ obj.id }} · version {{ obj.version }}
+      <span class="pastille {{ obj.etat_validation }}">{{ 'Validée' if obj.etat_validation == 'valide' else 'Brouillon' }}</span>
+      {% if obj.confidentialite == 'confidentiel' %}<span class="pastille confidentiel">Confidentiel</span>{% endif %}
+      {% if obj.archive %}<span class="pastille">Archivé</span>{% endif %}
+      {% if obj.donnees_fictives %}<span class="pastille a-valider">Données fictives</span>{% endif %}
+    </div>
+  </div>
+  <div class="actions pas-imprimer">
+    {% if peut_ecrire and not obj.archive %}<a class="bouton" href="/elements/{{ t.code }}/{{ obj.id }}/modifier">Modifier</a>{% endif %}
+    {% for et in enfants %}{% if peut_ecrire %}<a class="bouton secondaire" href="/elements/{{ et.t.code }}/nouveau?parent={{ obj.id }}">+ {{ et.t.libelle }}</a>{% endif %}{% endfor %}
+  </div>
+</div>
+{{ m.agent_futur(t.fonctions_agent) }}
+
+<div class="colonnes">
+<div>
+  <div class="carte">
+    <dl class="valeurs">
+      <dt>Statut</dt><dd>{{ statut or 'Non renseigné' }}</dd>
+      <dt>Responsable</dt><dd>{{ responsable or 'Non renseigné' }}</dd>
+      <dt>Complétude</dt><dd>{{ compte.renseigne }} renseigné(s) · <span class="{{ 'manque' if compte.manquant }}">{{ compte.manquant }} manquant(s)</span> · {{ compte.non_applicable }} non applicable(s) sur {{ compte.total }}</dd>
+      {% if obj.etat_validation == 'valide' %}<dt>Validée par</dt><dd>{{ valide_par }} le {{ obj.valide_le|date }}</dd>{% endif %}
+      <dt>Créé le</dt><dd>{{ obj.cree_le|date }} par {{ nom(obj.cree_par) }}</dd>
+      <dt>Modifié le</dt><dd>{{ obj.modifie_le|date }} par {{ nom(obj.modifie_par) }}</dd>
+    </dl>
+  </div>
+
+  <div class="carte">
+    <h2>Informations</h2>
+    {% if modele and modele.etat == 'brouillon_a_valider' %}<p class="discret">Modèle « {{ modele.intitule }} » v{{ modele.version }} : brouillon à valider par le DPO.</p>{% endif %}
+    {% for f in champs %}
+    <div class="champ-form">
+      <div><strong>{{ f.d.libelle }}</strong> {{ m.pastille_statut_champ(f.c.statut) }}{% if f.d.reference %} <span class="ref">{{ f.d.reference }}</span>{% endif %}</div>
+      <div class="{{ 'vide' if f.c.statut != 'renseigne' }}">
+        {% if f.ids %}{% for i in f.ids %}<a href="/recherche?q={{ i }}">{{ resoudre(i) }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+        {% else %}{{ f.texte|nl2br }}{% endif %}
+      </div>
+      {% if f.sources %}<div class="sources">Sources :
+        {% for s in f.sources %}{% if s.doc %}<a href="/documents/{{ s.doc.id }}">{{ s.doc.titre }}</a>{% elif s.s.type == 'document' %}{{ s.s.ref_id }} (document introuvable){% else %}saisie directe : « {{ s.s.extrait }} »{% endif %}{% if s.s.localisation %} – {{ s.s.localisation }}{% endif %}{% if not loop.last %} ; {% endif %}{% endfor %}
+      </div>{% endif %}
+    </div>
+    {% else %}<p class="vide">Aucun champ défini dans le modèle.</p>{% endfor %}
+  </div>
+
+  {% if t.lignes %}
+  <div class="carte">
+    <h2>{{ t.lignes_titre }}</h2>
+    <div class="cadre-tableau"><table class="tableau">
+      <thead><tr>{% for c in t.lignes %}<th>{{ c.libelle }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for l in obj.extra.get('lignes', []) %}
+        <tr>{% for c in t.lignes %}{% set v = l.get(c.cle) %}<td>
+          {% if c.type == 'liste' %}{{ dict(c.options).get(v, v) or '—' }}
+          {% elif c.type == 'booleen' %}{{ 'Oui' if v else 'Non' }}
+          {% elif c.type == 'lien_clause' %}{% if v and clauses.get(v) %}<a href="/elements/clause/{{ v }}">{{ clauses[v].intitule }}</a>{% else %}—{% endif %}
+          {% else %}{{ (v or '—')|nl2br }}{% endif %}</td>{% endfor %}</tr>
+      {% else %}<tr><td colspan="{{ t.lignes|length }}" class="vide">Tableau vide.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </div>
+  {% endif %}
+
+  {% for et in enfants %}
+  <div class="carte"><h2>{{ et.t.libelle_pluriel }}</h2>
+    <ul class="liste-simple">{% for o in et.objets %}<li><a href="/elements/{{ o.type }}/{{ o.id }}">{{ o.intitule }}</a> <span class="discret">{{ o.id }} · v{{ o.version }}</span></li>{% else %}<li class="vide">Aucun.</li>{% endfor %}</ul>
+  </div>
+  {% endfor %}
+
+  {% if t.code == 'campagne_audit' %}
+  <div class="carte"><h2>Réponses des services</h2>
+    <ul class="liste-simple">{% for r in reponses %}<li><a href="/audits/reponses/{{ r.id }}">{{ r.intitule }}</a> <span class="discret">{{ r.id }}</span></li>{% else %}<li class="vide">Aucune réponse saisie.</li>{% endfor %}</ul>
+    {% if peut_ecrire %}<a class="bouton secondaire petit" href="/audits/campagnes/{{ obj.id }}/reponses/nouvelle">Saisir les réponses d'un service</a>{% endif %}
+    <a class="bouton secondaire petit" href="/audits/campagnes/{{ obj.id }}/rapport">Rapport de campagne</a>
+  </div>
+  {% endif %}
+
+  {{ m.bloc_commentaires(commentaires, '/elements/' ~ t.code ~ '/' ~ obj.id ~ '/commentaires', nom, utilisateur.role != 'lecteur') }}
+</div>
+
+<div>
+  <div class="carte pas-imprimer"><h3>Exporter</h3>
+    {{ m.exports('/elements/' ~ t.code ~ '/' ~ obj.id ~ '/export', t.exports) }}
+    <p class="discret">Les champs manquants sont imprimés « Non renseigné ».</p>
+  </div>
+  {% if peut_ecrire %}
+  <div class="carte pas-imprimer"><h3>Validation</h3>
+    <p class="discret">Valider fige cette version (v{{ obj.version }}). Une modification ultérieure ouvre une nouvelle version en brouillon.</p>
+    <form method="post" action="/elements/{{ t.code }}/{{ obj.id }}/valider" data-confirmer="Valider et figer la version {{ obj.version }} ?">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="text" name="commentaire" placeholder="Commentaire de validation (facultatif)">
+      <button class="bouton petit">Valider la version {{ obj.version }}</button></form>
+    {% if not obj.archive %}
+    <form method="post" action="/elements/{{ t.code }}/{{ obj.id }}/archiver" data-confirmer="Archiver cet élément ? Il restera consultable dans les archives."><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bouton secondaire petit">Archiver</button></form>
+    {% elif utilisateur.role == 'admin' %}
+    <form method="post" action="/elements/{{ t.code }}/{{ obj.id }}/restaurer"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bouton secondaire petit">Restaurer</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+  <div class="carte"><h3>Versions validées</h3>
+    <ul class="liste-simple">{% for v in versions %}<li><a href="/elements/{{ t.code }}/{{ obj.id }}/versions/{{ v.numero }}">Version {{ v.numero }}</a> <span class="discret">{{ v.cree_le|date }} · {{ nom(v.cree_par) }}</span>{% if v.commentaire %}<br><span class="discret">{{ v.commentaire }}</span>{% endif %}</li>{% else %}<li class="vide">Aucune version validée.</li>{% endfor %}</ul>
+  </div>
+  <div class="carte" id="taches"><h3>Tâches liées</h3>
+    <ul class="liste-simple">{% for l in taches %}<li><a href="{{ l.url }}">{{ l.titre }}</a> <span class="pastille {{ l.nature or '' }}">{{ l.statut or '—' }}</span></li>{% else %}<li class="vide">Aucune tâche.</li>{% endfor %}</ul>
+    {% if peut_ecrire %}
+    <form method="post" action="/taches/nouvelle" class="ligne-form">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="lier_type" value="{{ t.code }}"><input type="hidden" name="lier_id" value="{{ obj.id }}"><input type="hidden" name="retour" value="/elements/{{ t.code }}/{{ obj.id }}#taches">
+      <input type="text" name="intitule" placeholder="Nouvelle tâche liée" required><button class="bouton petit">Créer</button>
+    </form>
+    {% endif %}
+  </div>
+  {{ m.bloc_liens(liens, t.code, obj.id, '/elements/' ~ t.code ~ '/' ~ obj.id, peut_ecrire) }}
+  {{ m.bloc_historique(historique, nom) }}
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titre %}Référentiels{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>Référentiels</h1><div class="sous-titre">Listes communes utilisées par tous les modules. Les entrées issues de sources publiques citent leur source et restent « à valider » tant que le DPO ne les a pas validées.</div></div>
+<div class="actions"><a class="bouton secondaire" href="/referentiels/export.json">Exporter (JSON)</a></div></div>
+{% for groupe, titre in [('metier', 'Référentiels métier'), ('parametrage', 'Paramétrage')] %}
+<div class="carte"><h2>{{ titre }}</h2><table class="tableau"><thead><tr><th>Référentiel</th><th>Entrées actives</th><th>À valider</th><th>Description</th></tr></thead><tbody>
+{% for l in lignes if l.r.groupe == groupe %}<tr><td><a href="/referentiels/{{ l.r.code }}">{{ l.r.libelle }}</a></td><td>{{ l.nb }}{% if not l.nb %} <span class="discret">(vide)</span>{% endif %}</td><td>{% if l.a_valider %}<span class="pastille a-valider">{{ l.a_valider }}</span>{% endif %}</td><td class="discret">{{ l.r.description or '' }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endfor %}
+{% if admin %}<form method="post" action="/referentiels/nouveau" class="carte ligne-form"><input type="hidden" name="csrf" value="{{ csrf }}"><strong>Nouveau référentiel</strong><input type="text" name="libelle" placeholder="Libellé" required><input type="text" name="description" placeholder="Description"><button class="bouton petit">Créer</button></form>{% endif %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rapport-activite.schema.json",
+  "title": "Rapport d'activité du DPO (contenu calculé ou figé)",
+  "type": "object",
+  "required": ["id", "intitule", "periode_debut", "periode_fin", "niveau", "etat", "sections", "indicateurs", "regles"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^rap-\\d{4,}$"},
+    "intitule": {"type": "string"},
+    "periode_debut": {"type": "string", "format": "date"},
+    "periode_fin": {"type": "string", "format": "date"},
+    "niveau": {"enum": ["agrege", "detaille"]},
+    "etat": {"enum": ["brouillon", "valide"]},
+    "calcule_le": {"type": "string"},
+    "valide_le": {"type": "string"}, "valide_par": {"type": "string"},
+    "nb_activites": {"type": "integer"}, "nb_exclues": {"type": "integer"},
+    "sections": {"type": "array", "items": {"type": "object", "required": ["titre", "niveau", "bloc"],
+      "properties": {"titre": {"type": "string"}, "niveau": {"enum": [1, 2]}, "texte": {"type": "string"},
+        "bloc": {"enum": ["aucun", "activites", "indicateurs", "tendance", "manuelles"]}, "categorie": {"type": ["string", "null"]},
+        "activites": {"type": "array", "items": {"$ref": "#/$defs/activite"}},
+        "agregat": {"type": "array", "items": {"type": "array"}},
+        "indicateurs": {"type": "array", "items": {"$ref": "#/$defs/indicateur"}}}}},
+    "indicateurs": {"type": "array", "items": {"$ref": "#/$defs/indicateur"}},
+    "regles": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "activite": {"type": "object", "required": ["cle", "categorie", "type", "id", "titre", "provenance"],
+      "properties": {"cle": {"type": "string"}, "categorie": {"type": "string"}, "type": {"type": "string"}, "id": {"type": "string"},
+        "titre": {"type": "string"}, "confidentiel": {"type": "boolean"}, "actions": {"type": "object"},
+        "provenance": {"type": "string"}, "complements": {"type": "array"}, "manuelle": {"type": "boolean"}}},
+    "indicateur": {"type": "object", "required": ["id", "libelle", "valeur", "formule", "calculable"],
+      "properties": {"id": {"type": "string"}, "libelle": {"type": "string"}, "valeur": {}, "formule": {"type": "string"},
+        "detail": {"type": ["string", "null"]}, "calculable": {"type": "boolean"},
+        "tableau": {"type": ["object", "null"], "properties": {"entetes": {"type": "array"}, "lignes": {"type": "array"}}}}}
+  }
+}
