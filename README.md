@@ -99,6 +99,7 @@ Voir [docs/rapport-tests.md](docs/rapport-tests.md) pour ce qui a été vérifi�
 
 ## Documentation
 
+- [docs/guide/guide-pedagogique.md](docs/guide/guide-pedagogique.md) (aussi en PDF et Word dans `docs/guide/`) : guide pédagogique complet du projet, avec questionnaire d'autoévaluation et [corrigé séparé](docs/guide/corrige-autoevaluation.md)
 - [docs/architecture.md](docs/architecture.md) : structure du code, modèle de données, choix techniques
 - [docs/structures-json.md](docs/structures-json.md) et [schemas/](schemas/) : formats d'échange
 - [docs/rapport-activite.md](docs/rapport-activite.md) : règles de consolidation et indicateurs du rapport du DPO
