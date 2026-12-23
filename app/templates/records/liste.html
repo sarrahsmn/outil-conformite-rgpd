@@ -29,7 +29,7 @@
       {% if t.parent %}<td>{% if l.parent %}<a href="/elements/{{ t.parent }}/{{ l.parent.id }}">{{ l.parent.intitule }}</a>{% endif %}</td>{% endif %}
       <td>{{ l.statut or '—' }}</td>
       <td>{{ l.responsable }}</td>
-      <td>{% if l.compte.total %}{{ l.compte.renseigne }} renseigné(s) · <span class="{{ 'manque' if l.compte.manquant }}">{{ l.compte.manquant }} manquant(s)</span> · {{ l.compte.non_applicable }} N/A{% else %}—{% endif %}</td>
+      <td>{% if l.compte.total %}{{ l.compte.renseigne }} renseigné(s) · <span class="{{ 'manque' if l.compte.manquant }}">{{ l.compte.manquant }} à compléter</span> · {{ l.compte.non_applicable }} N/A{% else %}—{% endif %}</td>
       <td><span class="pastille {{ l.obj.etat_validation }}">{{ 'Validé' if l.obj.etat_validation == 'valide' else 'Brouillon' }}</span> v{{ l.obj.version }}</td>
       <td>{{ l.obj.modifie_le|date }}</td>
     </tr>
@@ -38,5 +38,5 @@
   {% endfor %}
   </tbody>
 </table></div>
-<p class="discret">« Manquant » signifie seulement que l'information n'a pas été saisie : ce n'est pas un constat de non-conformité.</p>
+<p class="discret">« À compléter » signifie seulement que l'information n'a pas été saisie : ce n'est pas un constat de non-conformité.</p>
 {% endblock %}

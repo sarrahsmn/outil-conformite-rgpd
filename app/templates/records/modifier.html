@@ -10,7 +10,7 @@
   <div class="actions"><button class="bouton">Enregistrer</button> <a class="bouton secondaire" href="/elements/{{ t.code }}/{{ obj.id }}">Annuler</a></div>
 </div>
 {% if obj.etat_validation == 'valide' %}<div class="alerte info">La version {{ obj.version }} est validée. Enregistrer une modification ouvrira la version {{ obj.version + 1 }} en brouillon ; la version validée reste consultable.</div>{% endif %}
-<div class="alerte info">Ne renseignez que ce que vous savez. Un champ laissé vide reste « Manquant ». « Non applicable » exige une justification.</div>
+<div class="alerte info">Ne renseignez que ce que vous savez. Un champ laissé vide reste « À compléter ». « Non applicable » exige une justification.</div>
 
 <div class="carte">
   <h2>Généralités</h2>

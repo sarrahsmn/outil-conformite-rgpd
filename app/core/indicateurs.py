@@ -69,7 +69,7 @@ def tableau_de_bord(db: Session, u: Utilisateur) -> dict:
         from app.core.types import TYPES
         inds.append(indicateur(f"{code}_manquants", f"Champs non renseignés – {TYPES[code].libelle_pluriel}",
                                manquants if objs else None,
-                               "Somme des champs au statut « Manquant » sur les éléments actifs. Mesure la saisie, pas la conformité.",
+                               "Somme des champs au statut « À compléter » sur les éléments actifs. Mesure la saisie, pas la conformité.",
                                f"{len(objs)} élément(s)" if objs else "Aucun élément : non calculable", lien))
     # Contrats : répartition par statut (ce qui est saisi), jamais une appréciation du contrat
     contrats = filtre_visibilite(db.query(Enregistrement).filter_by(type="contrat", archive=False), Enregistrement, u).all()

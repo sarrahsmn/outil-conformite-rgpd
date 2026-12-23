@@ -131,7 +131,7 @@ TYPES: dict[str, TypeEnregistrement] = {t.code: t for t in [
 ]}
 
 RUBRIQUES = {
-    "documentation": "Documentation RGPD",
+    "documentation": "Registre et documentation",
     "droits": "Exercice des droits",
     "violations": "Violations de données",
     "avis": "Avis RGPD",

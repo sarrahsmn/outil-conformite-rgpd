@@ -1,8 +1,23 @@
 {% extends "base.html" %}
-{% block titre %}Tableau de bord{% endblock %}
+{% block titre %}À traiter{% endblock %}
 {% block contenu %}
-<div class="entete-page"><div><h1>Tableau de bord</h1><div class="sous-titre">Indicateurs de suivi de l'activité. Ils ne mesurent ni la conformité, ni la qualité du travail, ni la performance individuelle.</div></div></div>
-<div class="grille grille-3">
+<div class="entete-page"><div><h1>À traiter</h1><div class="sous-titre">Ce qui demande une action, d'après les informations saisies. Chaque liste indique sa règle ; une information non saisie n'est jamais interprétée.</div></div></div>
+{% set total = a_traiter|map(attribute='items')|map('length')|sum %}
+{% if not total %}<div class="alerte info">Rien d'urgent pour l'instant.</div>{% endif %}
+<div class="grille grille-2 a-traiter">
+{% for s in a_traiter %}
+  <div class="carte"><h2>{% if s.lien %}<a href="{{ s.lien }}">{{ s.titre }}</a>{% else %}{{ s.titre }}{% endif %} <span class="compteur">{{ s['items']|length }}</span></h2>
+    {% if s['items'] %}<ul class="liste-simple">{% for i in s['items'] %}<li><a href="{{ i.url }}">{{ i.titre }}</a><br><span class="pastille {{ i.niveau }}">{{ i.detail }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="vide">Rien à signaler.</p>{% endif %}
+    {% if s.note %}<p class="discret">{{ s.note }}</p>{% endif %}
+    <details class="calcul"><summary>Règle</summary>{{ s.regle }}</details>
+  </div>
+{% endfor %}
+</div>
+
+<h2 class="titre-section">Suivi</h2>
+<p class="discret">Indicateurs de suivi de l'activité. Ils ne mesurent ni la conformité, ni la qualité du travail, ni la performance individuelle.</p>
+<div class="grille grille-3 indicateurs-compacts">
 {% for i in indicateurs %}
   <div class="indicateur">
     <div class="valeur">{% if i.calculable %}{% if i.lien %}<a href="{{ i.lien }}">{{ i.valeur }}</a>{% else %}{{ i.valeur }}{% endif %}{% else %}—{% endif %}</div>
@@ -12,20 +27,18 @@
   </div>
 {% endfor %}
 </div>
-<div class="grille grille-3 graphiques-compacts">
-  {% for cle, titre in [('taches', 'Tâches par nature de statut'), ('contrat', 'Contrats par statut'), ('demande', "Demandes d'exercice de droits par statut"), ('violation', 'Violations par statut'), ('avis', 'Avis RGPD par statut')] %}
+<div class="grille grille-3">
+  {% for cle, titre, lien in [('taches', 'Tâches par nature de statut', '/taches'), ('contrat', 'Contrats par statut', '/contrats'), ('demande', "Demandes d'exercice de droits par statut", '/elements/demande'), ('violation', 'Violations par statut', '/elements/violation'), ('avis', 'Avis RGPD par statut', '/elements/avis')] %}
   {% set g = graphiques[cle] %}
-  <div class="carte"><h3>{{ titre }}</h3>
-    {% if g.valeurs and g.valeurs|sum > 0 %}<canvas data-type="doughnut" height="160" data-libelles='{{ g.libelles|tojson }}' data-valeurs='{{ g.valeurs|tojson }}'></canvas>
-    {% else %}<p class="vide">Aucune donnée : graphique non calculable.</p>{% endif %}
+  <div class="carte"><h3><a href="{{ lien }}">{{ titre }}</a></h3>
+    {% if g.valeurs and g.valeurs|sum > 0 %}{% set maxi = g.valeurs|max %}
+    <div class="barres">{% for lib in g.libelles %}{% set v = g.valeurs[loop.index0] %}
+      <div class="barre"><span class="barre-libelle">{{ lib }}</span><span class="barre-piste"><span style="width: {{ (100 * v / maxi)|round|int if maxi else 0 }}%"></span></span><span class="barre-valeur">{{ v }}</span></div>
+    {% endfor %}</div>
+    {% else %}<p class="vide">Aucune donnée.</p>{% endif %}
   </div>
   {% endfor %}
-</div>
-<div class="grille grille-2">
-  <div class="carte"><h3>Tâches en retard</h3>
-    <ul class="liste-simple">{% for t in retard %}<li><a href="/taches/{{ t.id }}">{{ t.intitule }}</a> <span class="pastille retard">échéance {{ t.echeance|date }}</span></li>{% else %}<li class="vide">Aucune tâche en retard.</li>{% endfor %}</ul></div>
   <div class="carte"><h3>Activité récente</h3>
-    <ul class="liste-simple">{% for r in recents %}<li><span class="discret">{{ r.e.le|date }} · {{ nom(r.e.par) }} · {{ r.e.action|replace('_', ' ') }}</span><br>{{ r.type }} : <a href="{{ r.url }}">{{ r.titre }}</a></li>{% else %}<li class="vide">Aucune activité.</li>{% endfor %}</ul></div>
+    <ul class="liste-simple">{% for r in recents[:6] %}<li><span class="discret">{{ r.e.le|date }} · {{ nom(r.e.par) }} · {{ r.e.action|replace('_', ' ') }}</span><br>{{ r.type }} : <a href="{{ r.url }}">{{ r.titre }}</a></li>{% else %}<li class="vide">Aucune activité.</li>{% endfor %}</ul></div>
 </div>
 {% endblock %}
-{% block scripts %}<script src="/static/vendor/chart.umd.min.js"></script><script src="/static/js/graphiques.js"></script>{% endblock %}

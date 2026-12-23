@@ -32,7 +32,7 @@
     <dl class="valeurs">
       <dt>Statut</dt><dd>{{ statut or 'Non renseigné' }}</dd>
       <dt>Responsable</dt><dd>{{ responsable or 'Non renseigné' }}</dd>
-      <dt>Complétude</dt><dd>{{ compte.renseigne }} renseigné(s) · <span class="{{ 'manque' if compte.manquant }}">{{ compte.manquant }} manquant(s)</span> · {{ compte.non_applicable }} non applicable(s) sur {{ compte.total }}</dd>
+      <dt>Complétude</dt><dd>{{ compte.renseigne }} renseigné(s) · <span class="{{ 'manque' if compte.manquant }}">{{ compte.manquant }} à compléter</span> · {{ compte.non_applicable }} non applicable(s) sur {{ compte.total }}</dd>
       {% if obj.etat_validation == 'valide' %}<dt>Validée par</dt><dd>{{ valide_par }} le {{ obj.valide_le|date }}</dd>{% endif %}
       <dt>Créé le</dt><dd>{{ obj.cree_le|date }} par {{ nom(obj.cree_par) }}</dd>
       <dt>Modifié le</dt><dd>{{ obj.modifie_le|date }} par {{ nom(obj.modifie_par) }}</dd>

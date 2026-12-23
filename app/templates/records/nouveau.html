@@ -4,7 +4,7 @@
 {% block contenu %}
 <div class="carte" style="max-width:720px">
   <h1>Nouveau : {{ t.libelle }}</h1>
-  <p class="discret">Tous les champs du modèle sont créés vides, avec le statut « Manquant ». Vous les renseignerez à l'étape suivante.</p>
+  <p class="discret">Tous les champs du modèle sont créés vides, avec le statut « À compléter ». Vous les renseignerez à l'étape suivante.</p>
   <form method="post" class="formulaire">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <label>Intitulé<input type="text" name="intitule" required maxlength="300" autofocus></label>
