@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block titre %}Agents IA{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>Agents IA</h1><div class="sous-titre">Espace de préparation des futurs agents. <strong>Aucun agent n'est développé et aucune intelligence artificielle n'est intégrée à l'outil.</strong> Cette page sert à lister ce qui est prévu, à préparer la validation humaine de leurs propositions et à noter les questions à leur poser.</div></div></div>
+<nav class="onglets-ancres pas-imprimer"><a href="#catalogue">Agents prévus</a> · <a href="#propositions">Propositions à valider ({{ en_attente|length }})</a> · <a href="#journal">Journal</a> · <a href="#carnet">Carnet de questions ({{ questions|length }})</a></nav>
+
+<div class="carte" id="catalogue"><h2>Agents prévus</h2>
+<p class="discret">Fonctions annoncées dans l'outil (boutons grisés « Prévu en phase 2 »). Leur conception reste à décider avec la DSI : hébergement par l'EFREI, sources autorisées, validation humaine.</p>
+<table class="tableau"><thead><tr><th>Fonction</th><th>Module</th><th>État</th></tr></thead><tbody>
+{% for c in catalogue %}<tr><td>{{ c.fonction }}</td><td><a href="{{ c.url }}">{{ c.module }}</a></td><td><span class="pastille">{{ c.etat }}</span></td></tr>{% endfor %}
+</tbody></table></div>
+
+<div class="carte" id="propositions"><h2>Propositions à valider</h2>
+<p class="discret">Quand un agent existera, chacune de ses propositions arrivera ici avec ses sources. Rien n'est modifié dans l'outil tant qu'une personne n'a pas accepté ou corrigé la proposition ; un refus demande un motif. Chaque décision est inscrite au journal.</p>
+{% if not en_attente %}<p class="vide">Aucune proposition en attente. C'est normal : aucun agent n'est encore développé.</p>{% endif %}
+{% for x in en_attente %}{% set p = x.p %}
+<div class="carte proposition">
+  <div><strong>{{ p.agent or 'Agent' }}</strong> propose pour {% if x.cible %}<a href="/elements/{{ x.cible.type }}/{{ x.cible.id }}">{{ x.cible.intitule }}</a>{% else %}{{ p.cible_type }} {{ p.cible_id }}{% endif %}, champ « {{ p.cible_champ }} » <span class="discret">({{ p.cree_le|date }})</span></div>
+  <blockquote>{{ (p.valeur_proposee.valeur if p.valeur_proposee is mapping else p.valeur_proposee)|string|nl2br }}</blockquote>
+  <div class="discret">Sources : {% for s in p.sources %}{{ s.localisation or '' }} {{ s.extrait or s.ref_id or '' }}{% if not loop.last %} ; {% endif %}{% else %}<span class="manque">aucune source</span>{% endfor %}</div>
+  {% if peut_ecrire %}
+  <form method="post" action="/agents/propositions/{{ p.id }}/decider" class="formulaire"><input type="hidden" name="csrf" value="{{ csrf }}">
+    <details class="avance"><summary>Corriger avant d'accepter</summary><textarea name="valeur" rows="3">{{ p.valeur_proposee.valeur if p.valeur_proposee is mapping else '' }}</textarea></details>
+    <input type="text" name="motif" placeholder="Motif ou commentaire (obligatoire pour refuser)">
+    <div class="actions-form"><button class="bouton" name="decision" value="accepter">Accepter</button><button class="bouton secondaire" name="decision" value="modifier">Accepter la version corrigée</button><button class="bouton secondaire" name="decision" value="refuser">Refuser</button></div>
+  </form>{% endif %}
+</div>
+{% endfor %}
+{% if traitees %}<h3>Déjà traitées</h3><table class="tableau"><thead><tr><th>Proposition</th><th>Élément</th><th>Décision</th><th>Par</th><th>Motif</th></tr></thead><tbody>
+{% for x in traitees %}<tr><td>{{ x.p.id }} · {{ x.p.agent }}</td><td>{{ x.p.cible_type }} {{ x.p.cible_id }} · {{ x.p.cible_champ }}</td><td>{{ x.statut }}</td><td>{{ nom(x.p.decision_par) }} le {{ x.p.decision_le|date }}</td><td>{{ x.p.decision_motif or '' }}</td></tr>{% endfor %}
+</tbody></table>{% endif %}
+</div>
+
+<div class="carte" id="journal"><h2>Journal</h2>
+<p class="discret">Décisions sur les propositions et vie du carnet de questions. Le journal général de l'outil reste dans l'historique de chaque élément.</p>
+{% if journal %}<table class="tableau"><thead><tr><th>Date</th><th>Par</th><th>Action</th><th>Détail</th></tr></thead><tbody>
+{% for e in journal %}<tr><td>{{ e.le|date }}</td><td>{{ nom(e.par) }}</td><td>{{ e.action }}</td><td>{{ e.detail or '' }}{% if e.objet_id %} ({{ e.objet_id }}){% endif %}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="vide">Rien pour l'instant.</p>{% endif %}
+</div>
+
+<div class="carte" id="carnet"><h2>Carnet de questions</h2>
+<p class="discret">Notez ici les questions et cas d'usage que vous aimeriez confier aux futurs agents : ils serviront à les concevoir et à les tester. L'outil ne répond pas à ces questions. N'y mettez pas de données personnelles réelles.</p>
+<div class="barre-boutons pas-imprimer">
+  {% for code, lib in STATUTS_QUESTION.items() %}<a class="bouton secondaire petit {{ 'actif' if statut_q == code }}" href="/agents?statut={{ code }}#carnet">{{ lib }}</a>{% endfor %}
+  {% if statut_q %}<a class="bouton secondaire petit" href="/agents#carnet">Toutes</a>{% endif %}
+  <a class="bouton secondaire petit" href="/agents/questions.json">Exporter (JSON)</a>
+  {% if peut_ecrire %}<button type="button" class="bouton petit" data-basculer="ajout-question">+ Ajouter une question</button>{% endif %}
+</div>
+{% if peut_ecrire %}
+<form method="post" action="/agents/questions" class="formulaire" id="ajout-question" {{ 'hidden' if questions }}><input type="hidden" name="csrf" value="{{ csrf }}">
+  {% set q = None %}{% include "agents/_question.html" %}
+  <div class="actions-form"><button class="bouton">Ajouter au carnet</button></div>
+</form>{% endif %}
+{% if questions %}<table class="tableau"><thead><tr><th>Question</th><th>Agent visé</th><th>Module</th><th>Statut</th><th>Ajoutée par</th>{% if peut_ecrire %}<th>Actions</th>{% endif %}</tr></thead><tbody>
+{% for q in questions %}<tr title="{{ q.id }}"><td>{{ q.texte|nl2br }}{% if q.documents %}<div class="discret">Documents utiles : {{ q.documents }}</div>{% endif %}{% if q.note %}<div class="discret">Note : {{ q.note }}</div>{% endif %}</td>
+  <td>{{ q.agent or '' }}</td><td>{{ q.module or '' }}</td><td><span class="pastille">{{ STATUTS_QUESTION[q.statut] }}</span></td><td>{{ nom(q.auteur) }} le {{ q.cree_le|date }}</td>
+  {% if peut_ecrire %}<td><button type="button" class="bouton secondaire petit" data-basculer="modif-{{ q.id }}">Modifier</button></td>{% endif %}</tr>
+  {% if peut_ecrire %}<tr id="modif-{{ q.id }}" class="ligne-edition" hidden><td colspan="6"><form method="post" action="/agents/questions/{{ q.id }}" class="formulaire"><input type="hidden" name="csrf" value="{{ csrf }}">
+    {% include "agents/_question.html" %}
+    <div class="actions-form"><button class="bouton">Enregistrer</button><button type="button" class="bouton secondaire" data-basculer="modif-{{ q.id }}">Annuler</button></div></form></td></tr>{% endif %}
+{% endfor %}</tbody></table>
+{% elif not peut_ecrire %}<p class="vide">Aucune question pour l'instant.</p>{% endif %}
+</div>
+{% endblock %}

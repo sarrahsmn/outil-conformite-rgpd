@@ -1,9 +1,6 @@
 {# Formulaire d'entrée ; e peut être none (ajout) #}
 <input type="hidden" name="csrf" value="{{ csrf }}">
-<div class="grille grille-2">
-  <label>Libellé<input type="text" name="libelle" value="{{ e.libelle if e else '' }}" required maxlength="300"></label>
-  <label>Ordre<input type="text" name="ordre" value="{{ e.ordre if e else '' }}" inputmode="numeric"></label>
-</div>
+<label>Libellé<input type="text" name="libelle" value="{{ e.libelle if e else '' }}" required maxlength="300"></label>
 <label>Description<input type="text" name="description" value="{{ e.description if e and e.description else '' }}"></label>
 {% if r.attributs %}<div class="grille grille-3">{% for a in r.attributs %}{% set v = (e.attributs or {}).get(a.cle) if e else none %}
   <label>{{ a.libelle }}{% if a.type == 'booleen' %}<input type="checkbox" name="attr__{{ a.cle }}" value="1" {{ 'checked' if v }}>{% elif a.type == 'liste' %}<select name="attr__{{ a.cle }}"><option value="">—</option>{% for o in a.options %}<option {{ 'selected' if v == o }}>{{ o }}</option>{% endfor %}</select>{% elif a.type == 'date' %}<input type="date" name="attr__{{ a.cle }}" value="{{ v or '' }}">{% else %}<input type="text" name="attr__{{ a.cle }}" value="{{ v or '' }}">{% endif %}</label>
@@ -13,3 +10,5 @@
   <label>Source – référence (article, page)<input type="text" name="source_reference" value="{{ e.source.reference if e and e.source and e.source.reference else '' }}"></label>
   <label>Source – URL<input type="text" name="source_url" value="{{ e.source.url if e and e.source and e.source.url else '' }}"></label>
 </div>
+<details class="avance"><summary>Option : position dans la liste</summary><label>Position dans la liste (facultatif, 0 = en premier)<input type="text" name="ordre" value="{{ e.ordre if e else '' }}" inputmode="numeric"></label>
+</details>

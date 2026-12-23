@@ -61,7 +61,7 @@ async def creer_referentiel(request: Request, db: Session = Depends(get_db), u: 
 def detail(request: Request, code: str, inactives: int = 0, db: Session = Depends(get_db), u: Utilisateur = Depends(utilisateur_courant)):
     r = db.get(Referentiel, code)
     if r is None:
-        raise HTTPException(404, "Référentiel introuvable")
+        raise HTTPException(404, "Liste introuvable")
     return rendu(request, "referentiels/detail.html", {
         "rubrique": "referentiels", "r": r, "entrees": sv.entrees(db, code, inclure_inactives=bool(inactives)),
         "inactives": inactives, "peut_ecrire": peut_ecrire_metier(u), "admin": u.role == "admin"})
@@ -98,7 +98,7 @@ async def ajouter(request: Request, code: str, db: Session = Depends(get_db), u:
     exiger_ecriture(u)
     r = db.get(Referentiel, code)
     if r is None:
-        raise HTTPException(404, "Référentiel introuvable")
+        raise HTTPException(404, "Liste introuvable")
     form = await request.form()
     from app.seed import _prefixe
     e = EntreeReferentiel(id="", referentiel=code, libelle="", etat="brouillon_a_valider",

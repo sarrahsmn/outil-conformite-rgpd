@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titre %}Construire la politique depuis le registre{% endblock %}
+{% block fil %}<a href="/elements/politique">Politiques de confidentialité</a> › <a href="/elements/politique/{{ obj.id }}">{{ obj.intitule }}</a> › Construire{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>Construire depuis le registre</h1><div class="sous-titre">Texte assemblé à partir des {{ res.fiches|length }} fiche(s) de traitement couvertes par « {{ obj.intitule }} » et des <a href="/parametres/etablissement">paramètres de l'établissement</a>. Rien n'est inventé : une information absente reste « [À compléter : …] ».</div></div></div>
+{% if not res.fiches %}<div class="alerte attention">Aucune fiche de traitement n'est rattachée à cette politique. Renseignez le champ « Fiches de traitement couvertes » en <a href="/elements/politique/{{ obj.id }}/modifier">modifiant la politique</a>.</div>{% endif %}
+<div class="colonnes"><div>
+<form method="post" class="carte formulaire"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="revision" value="{{ obj.revision }}">
+  <h2>Texte proposé</h2>
+  <p class="discret">{% if res.a_completer %}<strong>{{ res.a_completer }} passage(s) à compléter.</strong> {% endif %}Vous pouvez retoucher le texte avant de l'enregistrer. Il remplacera le texte actuel de la politique, qui reste consultable dans l'historique et les versions.</p>
+  <textarea name="texte" rows="28">{{ res.texte }}</textarea>
+  <div class="actions-form"><button class="bouton">Remplacer le texte de la politique</button><a class="bouton secondaire" href="/elements/politique/{{ obj.id }}">Annuler</a></div>
+  <p class="discret">La politique repassera en brouillon : relisez-la puis validez une nouvelle version.</p>
+</form>
+</div><div>
+<div class="carte"><h2>Fiches reprises</h2>{% if res.fiches %}<ul>{% for f in res.fiches %}<li><a href="/elements/fiche_traitement/{{ f.id }}">{{ f.intitule }}</a> ({{ f.id }})</li>{% endfor %}</ul>{% else %}<p class="vide">Aucune.</p>{% endif %}</div>
+<div class="carte"><h2>Texte actuel</h2>{% if actuel %}<div class="texte-long">{{ actuel|nl2br }}</div>{% else %}<p class="vide">Pas encore de texte.</p>{% endif %}</div>
+</div></div>
+{% endblock %}

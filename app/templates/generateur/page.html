@@ -2,33 +2,51 @@
 {% import "partials/macros.html" as m with context %}
 {% block titre %}Générateur de mentions{% endblock %}
 {% block contenu %}
-<div class="entete-page"><div><h1>Générateur de mentions d'information</h1><div class="sous-titre">Répondez aux questions : l'outil assemble les éléments d'information exigés par l'article 13 ou 14 du RGPD. Le résultat est une trame : chaque passage « [À compléter : …] » doit être rédigé par l'équipe.</div></div></div>
+<div class="entete-page"><div><h1>Générateur de mentions d'information</h1><div class="sous-titre">Répondez aux questions, puis complétez les précisions : l'outil assemble une mention conforme à la structure de l'article 13 ou 14 du RGPD. Une précision laissée vide reste « [À compléter : …] » dans le texte.</div></div></div>
 {{ m.agent_futur(["Relire la mention (agent spécialisé RGPD, avec validation humaine)"]) }}
+{% if not parametres_saisis %}<div class="alerte info">Les coordonnées du responsable du traitement, du DPO et de l'autorité de contrôle peuvent être reprises automatiquement : renseignez-les une fois dans les <a href="/parametres/etablissement">paramètres de l'établissement</a>.</div>{% endif %}
 <div class="colonnes"><div>
-<form method="get" class="carte formulaire"><h2>Questions</h2>
+<form method="get" class="carte formulaire" id="form-generateur">
+  <h2>1. Point de départ (facultatif)</h2>
+  <div class="champ-form"><label class="titre" for="fiche">Partir d'une fiche de traitement</label>
+    <div class="aide">Les finalités, catégories de données, destinataires, transferts et durées déjà saisis dans la fiche sont proposés ci-dessous, et la mention sera liée à la fiche.</div>
+    <select name="fiche" id="fiche"><option value="">— Aucune —</option>{% for f in fiches %}<option value="{{ f.id }}" {{ 'selected' if fiche and fiche.id == f.id }}>{{ f.intitule }}</option>{% endfor %}</select></div>
+  <h2>2. Questions</h2>
   {% for q in r.questions %}
   <div class="champ-form"><label class="titre">{{ q.libelle }}</label>{% if q.aide %}<div class="aide">{{ q.aide }}</div>{% endif %}
     {% for val, lib in q.options %}<label><input type="radio" name="{{ q.cle }}" value="{{ val }}" {{ 'checked' if reponses[q.cle] == val }}> {{ lib }}</label>{% endfor %}</div>
   {% endfor %}
-  <button class="bouton">Générer la trame</button>
+  {% if applicables %}
+  <h2>3. Précisions</h2>
+  <p class="discret">Ces réponses remplacent les passages « [À compléter] ». Vérifiez-les : elles sont modifiables.</p>
+  {% for p in applicables %}{% set prop = props.get(p.cle) %}
+  <div class="champ-form"><label class="titre" for="p__{{ p.cle }}">{{ p.libelle }}</label>{% if p.aide %}<div class="aide">{{ p.aide }}</div>{% endif %}
+    <textarea name="p__{{ p.cle }}" id="p__{{ p.cle }}" rows="2">{{ precisions.get(p.cle) or '' }}</textarea>
+    {% if prop and (precisions.get(p.cle) or '').strip() == prop.valeur.strip() %}<div class="aide">{% if prop.origine == 'parametre' %}Repris des <a href="/parametres/etablissement">paramètres de l'établissement</a>.{% else %}Repris de la fiche « {{ fiche.intitule }} » ({{ prop.champs|join(', ') }}).{% endif %}</div>{% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+  <button class="bouton">{{ 'Mettre à jour la mention' if applicables else 'Continuer' }}</button>
 </form>
 </div><div>
 {% if resultat %}
   {% if not resultat.complet %}<div class="alerte attention">Questions sans réponse : {% for q in resultat.manquantes %}« {{ q.libelle }} »{% if not loop.last %}, {% endif %}{% endfor %}.</div>
   {% else %}
-  <div class="carte"><h2>Trame – article {{ resultat.article }} du RGPD</h2>
-    <p class="discret">{{ resultat.blocs|length }} éléments d'information · {{ resultat.a_completer }} passage(s) à compléter.</p>
-    {% for b in resultat.blocs %}<div class="champ-form"><strong>{{ b.titre }}</strong> <span class="ref">{{ b.reference }}</span><div>{{ b.texte }}</div></div>{% endfor %}
+  <div class="carte"><h2>Mention – article {{ resultat.article }} du RGPD</h2>
+    <p class="discret">{{ resultat.blocs|length }} éléments d'information · {% if resultat.a_completer %}<strong>{{ resultat.a_completer }} passage(s) encore à compléter</strong>{% else %}aucun passage à compléter : texte prêt à relire et à valider{% endif %}.</p>
+    {% for b in resultat.blocs %}<div class="champ-form"><strong>{{ b.titre }}</strong> <span class="ref">{{ b.reference }}</span><div>{{ b.texte|nl2br }}</div></div>{% endfor %}
     {% if resultat.delai %}<div class="alerte info">{{ resultat.delai }}</div>{% endif %}
     {% if peut_ecrire %}
     <form method="post" action="/generateur/creer-mention" class="ligne-form"><input type="hidden" name="csrf" value="{{ csrf }}">
       {% for k, v in reponses.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
-      <input type="text" name="intitule" placeholder="Intitulé de la mention" required><button class="bouton">Créer une mention à partir de cette trame</button></form>
-    <p class="discret">La mention créée garde la trace de son origine (générateur, réponses, version des règles) et reste un brouillon à compléter et à valider.</p>
+      {% for p in applicables %}<input type="hidden" name="p__{{ p.cle }}" value="{{ precisions.get(p.cle) or '' }}">{% endfor %}
+      <input type="hidden" name="fiche" value="{{ fiche.id if fiche else '' }}">
+      <input type="text" name="intitule" placeholder="Intitulé de la mention" required><button class="bouton">Créer la mention</button></form>
+    <p class="discret">La mention créée garde la trace de son origine (générateur, réponses, paramètres, fiche) et reste un brouillon à relire et à valider.</p>
     {% endif %}
   </div>
   {% endif %}
-{% else %}<div class="carte"><p class="vide">Répondez aux questions pour obtenir la trame.</p></div>{% endif %}
+{% else %}<div class="carte"><p class="vide">Répondez aux questions pour obtenir la mention.</p></div>{% endif %}
 <div class="carte"><h3>Source des règles</h3><p class="discret">{{ r.source.titre }} – <a href="{{ r.source.url }}" rel="noopener noreferrer" target="_blank">{{ r.source.url }}</a>. Règles v{{ r.version }}, à valider par le DPO. Les modèles rédigés de la CNIL ne sont pas repris : ils n'ont pas pu être récupérés intégralement et vérifiés.</p></div>
 </div></div>
 {% endblock %}

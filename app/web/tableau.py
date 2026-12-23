@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
 from app.core import services as sv
+from app.core.a_traiter import a_traiter
 from app.core.indicateurs import tableau_de_bord
 from app.core.securite import peut_voir, utilisateur_courant
 from app.core.types import TYPES
@@ -28,7 +29,7 @@ def accueil(request: Request, db: Session = Depends(get_db), u: Utilisateur = De
                         "type": libelle_type(e.objet_type)})
         if len(recents) >= 12:
             break
-    return rendu(request, "tableau.html", {"rubrique": "tableau", **donnees, "recents": recents,
+    return rendu(request, "tableau.html", {"rubrique": "tableau", **donnees, "recents": recents, "a_traiter": a_traiter(db, u),
                                            "nom": lambda i: sv.nom_utilisateur(db, i), "TYPES": TYPES})
 
 

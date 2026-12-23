@@ -6,10 +6,20 @@
    délégué, transferts hors UE, décision automatisée, traitement automatisé).
 2. L'outil sélectionne les éléments d'information exigés par l'**article 13** (collecte directe) ou
    l'**article 14** (collecte indirecte) du RGPD et les assemble en une trame.
-3. Chaque passage propre au traitement est marqué « [À compléter : …] » : l'outil n'invente ni
-   finalité, ni durée, ni destinataire, ni coordonnées.
-4. La trame peut être enregistrée comme nouvelle mention (brouillon). Sa provenance est conservée :
-   générateur, version des règles, réponses données, personne.
+3. Une fois les questions répondues, l'outil affiche les **précisions** utiles (responsable, DPO,
+   finalités, destinataires, durées, modalités d'exercice des droits, retrait du consentement,
+   autorité de contrôle, etc., selon les réponses). Chaque précision remplit le passage
+   « [À compléter : …] » correspondant. Une précision laissée vide reste « [À compléter : …] » :
+   l'outil n'invente ni finalité, ni durée, ni destinataire, ni coordonnées.
+4. Les précisions peuvent être **proposées** à partir de deux sources, toujours visibles et modifiables :
+   - les **paramètres de l'établissement** (`/parametres/etablissement`), saisis une fois par
+     l'équipe (responsable du traitement, DPO, modalités d'exercice des droits, autorité de contrôle) ;
+   - une **fiche de traitement** choisie au départ (finalités, catégories de données, destinataires,
+     transferts, durées). Si la fiche n'indique qu'une base légale, la question correspondante est
+     pré-cochée.
+5. La mention peut être enregistrée (brouillon à relire et valider). Sa provenance est conservée :
+   générateur, version des règles, réponses, précisions et leur origine (paramètre, fiche ou saisie),
+   personne. La mention est liée à la fiche de traitement utilisée.
 
 ## Règles appliquées (source : RGPD)
 
@@ -44,7 +54,9 @@ Pour une collecte indirecte, le délai d'information de l'article 14.3 est rappe
 
 Fichier `app/seed/generateur_mentions.json` : questions (`questions`), blocs (`blocs`, avec
 `reference`, `si` pour les conditions, `seulement` pour réserver un bloc à un type de collecte),
-formulations des bases légales (`bases_legales`) et droits conditionnels (`droits_conditionnels`).
+formulations des bases légales (`bases_legales`), droits conditionnels (`droits_conditionnels`) et
+précisions (`precisions` : `cle`, `libelle`, `aide`, `si` / `seulement`, `parametre` ou `fiche` pour la
+valeur proposée, `remplace` = texte exact du passage « [À compléter : …] » remplacé).
 Redémarrer l'application après modification. Incrémenter `version` : elle est enregistrée avec chaque
 mention créée.
 

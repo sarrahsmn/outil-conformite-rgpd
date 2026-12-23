@@ -3,6 +3,7 @@
 {% block contenu %}
 <div class="entete-page"><div><h1>Documents (GED)</h1><div class="sous-titre">Documents importés et documents produits par l'application. Le téléchargement est contrôlé et tracé.</div></div>
 <div class="actions">{% if peut_ecrire %}<a class="bouton" href="/documents/nouveau">Importer un document</a>{% endif %}</div></div>
+{% if nb_a_reviser and not f.get('a_reviser') %}<div class="alerte info">{{ nb_a_reviser }} document(s) ont atteint leur date de prochaine révision. <a href="/documents?a_reviser=1">Les afficher</a></div>{% endif %}
 <form class="barre-filtres" method="get">
   <input type="search" name="q" value="{{ f.get('q','') }}" placeholder="Titre, mots-clés, texte du document">
   <select name="categorie"><option value="">Catégorie</option>{% for e in categories %}<option value="{{ e.id }}" {{ 'selected' if f.get('categorie') == e.id }}>{{ e.libelle }}</option>{% endfor %}</select>

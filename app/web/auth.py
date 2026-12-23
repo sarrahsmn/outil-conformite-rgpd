@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
+from app.config import parametres
 from app.core.securite import hacher, verifier
 from app.core.services import journaliser, nouvel_id
 from app.db import get_db
@@ -18,7 +19,23 @@ router = APIRouter()
 def page_connexion(request: Request, db: Session = Depends(get_db)):
     if db.query(Utilisateur).count() == 0:
         return RedirectResponse("/installation", status_code=303)
+    if connexion_auto_permise(request):
+        demo = db.query(Utilisateur).filter_by(identifiant="demo", actif=True).first()
+        if demo is not None:
+            csrf = request.session.get("csrf")
+            request.session.clear()
+            request.session.update({"uid": demo.id, "csrf": csrf})
+            demo.derniere_connexion = maintenant()
+            journaliser(db, "connexion_auto", demo.id, detail="Connexion automatique (mode démo local)")
+            db.commit()
+            return RedirectResponse("/", status_code=303)
     return rendu(request, "connexion.html", {"utilisateur": None})
+
+
+def connexion_auto_permise(request: Request) -> bool:
+    """Mode démo local seulement : paramètre activé au lancement ET requête venant du poste lui-même."""
+    hote = request.client.host if request.client else ""
+    return parametres.connexion_auto and parametres.env == "demo" and hote in ("127.0.0.1", "::1", "localhost")
 
 
 @router.post("/connexion")

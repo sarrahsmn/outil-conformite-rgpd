@@ -16,10 +16,11 @@
       <div class="marque-sous-titre">Outil interne · prototype</div>
     </div>
     <nav>
-      {% for code, libelle, url, icone in NAVIGATION %}
-        {% if code != 'admin' or utilisateur.role == 'admin' %}
-        <a href="{{ url }}" class="{{ 'actif' if rubrique == code else '' }}"><span class="icone">{{ icone }}</span>{{ libelle }}</a>
-        {% endif %}
+      {% for g in MENU %}{% set ouvert = rubrique in g.rubriques %}
+        <a href="{{ g.url }}" class="{{ 'actif' if ouvert else '' }}"><span class="icone">{{ g.icone }}</span>{{ g.libelle }}</a>
+        {% if ouvert and g.liens %}<div class="sous-menu">{% for l in g.liens %}{% if l|length < 3 or utilisateur.role == 'admin' %}
+          <a href="{{ l[1] }}" class="{{ 'actif' if lien_actif(request.url.path, l[1], g.liens) else '' }}">{{ l[0] }}</a>
+        {% endif %}{% endfor %}</div>{% endif %}
       {% endfor %}
       {% if revue_active() %}
         <a href="/revue" class="lien-revue {{ 'actif' if rubrique == 'revue' else '' }}"><span class="icone">✍</span>Revue du prototype</a>

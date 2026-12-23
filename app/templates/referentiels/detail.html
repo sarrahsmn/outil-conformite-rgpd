@@ -1,22 +1,38 @@
 {% extends "base.html" %}
 {% block titre %}{{ r.libelle }}{% endblock %}
-{% block fil %}<a href="/referentiels">Référentiels</a> › {{ r.libelle }}{% endblock %}
+{% block fil %}<a href="/referentiels">Listes de valeurs</a> › {{ r.libelle }}{% endblock %}
 {% block contenu %}
 <div class="entete-page"><div><h1>{{ r.libelle }}</h1><div class="sous-titre">{{ r.description or '' }}</div></div>
-<div class="actions"><a class="bouton secondaire" href="?inactives={{ 0 if inactives else 1 }}">{{ 'Masquer' if inactives else 'Afficher' }} les entrées archivées</a></div></div>
+<div class="actions">{% if peut_ecrire %}<button type="button" class="bouton" data-basculer="ajout-entree">+ Ajouter une entrée</button>{% endif %}
+<a class="bouton secondaire" href="?inactives={{ 0 if inactives else 1 }}">{{ 'Masquer' if inactives else 'Afficher' }} les entrées archivées</a></div></div>
+
+<div class="alerte info">
+{% if peut_ecrire %}<strong>Comment modifier cette liste :</strong> cliquez sur <strong>Modifier</strong> au bout d'une ligne pour changer son libellé, sa description ou sa source, puis sur <strong>Enregistrer</strong>. Pour ajouter une valeur, utilisez <strong>+ Ajouter une entrée</strong>.
+{% if admin %}<strong>Valider</strong> confirme une entrée ; <strong>Archiver</strong> la retire des choix sans l'effacer des éléments qui l'utilisent.{% else %}Valider et archiver une entrée sont réservés aux administrateurs : vos ajouts et modifications restent « à valider » jusqu'à leur relecture.{% endif %}
+{% else %}Votre rôle permet de consulter cette liste, pas de la modifier.{% endif %}
+</div>
+
+{% if peut_ecrire %}<div class="carte" id="ajout-entree" {{ '' if not entrees else 'hidden' }}><h2>Ajouter une entrée</h2>
+<form method="post" action="/referentiels/{{ r.code }}/entrees" class="formulaire">{% set e = none %}{% include "referentiels/_entree.html" %}
+<div class="actions-form"><button class="bouton">Ajouter</button>{% if entrees %} <button type="button" class="bouton secondaire" data-basculer="ajout-entree">Annuler</button>{% endif %}</div></form>
+<p class="discret">Une entrée ajoutée ou modifiée est « à valider ». Indiquez sa source quand elle en a une.</p></div>{% endif %}
+
 <div class="cadre-tableau"><table class="tableau">
-<thead><tr><th>Libellé</th>{% for a in r.attributs %}<th>{{ a.libelle }}</th>{% endfor %}<th>Source</th><th>État</th><th></th></tr></thead>
+<thead><tr><th>Libellé</th>{% for a in r.attributs %}<th>{{ a.libelle }}</th>{% endfor %}<th>Source</th><th>État</th><th>Actions</th></tr></thead>
 <tbody>{% for e in entrees %}<tr id="{{ e.id }}" class="{{ 'discret' if not e.actif }}">
-  <td>{{ e.libelle }}{% if not e.actif %} (archivée){% endif %}{% if e.description %}<div class="discret">{{ e.description }}</div>{% endif %}<div class="discret">{{ e.id }}</div></td>
+  <td title="Identifiant : {{ e.id }}">{{ e.libelle }}{% if not e.actif %} (archivée){% endif %}{% if e.description %}<div class="discret">{{ e.description }}</div>{% endif %}</td>
   {% for a in r.attributs %}{% set v = (e.attributs or {}).get(a.cle) %}<td>{% if a.type == 'booleen' %}{{ 'Oui' if v else 'Non' }}{% else %}{{ v or '' }}{% endif %}</td>{% endfor %}
-  <td class="discret">{% if e.source %}{% if e.source.url %}<a href="{{ e.source.url }}" rel="noopener noreferrer" target="_blank">{{ e.source.titre }}</a>{% else %}{{ e.source.titre }}{% endif %}{% if e.source.reference %} – {{ e.source.reference }}{% endif %}{% else %}Aucune source{% endif %}</td>
+  <td class="discret">{% if e.source %}{% if e.source.url %}<a href="{{ e.source.url }}" rel="noopener noreferrer" target="_blank">{{ e.source.titre or e.source.url }}</a>{% else %}{{ e.source.titre }}{% endif %}{% if e.source.reference %} – {{ e.source.reference }}{% endif %}{% else %}Aucune source{% endif %}</td>
   <td><span class="pastille {{ e.etat }}">{{ 'Validée' if e.etat == 'valide' else 'À valider' }}</span></td>
-  <td>
+  <td class="actions-ligne">
+    {% if peut_ecrire %}<button type="button" class="bouton secondaire petit" data-basculer="modif-{{ e.id }}">Modifier</button>{% endif %}
     {% if admin and e.etat != 'valide' %}<form method="post" action="/referentiels/entrees/{{ e.id }}/valider" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bouton petit">Valider</button></form>{% endif %}
     {% if admin %}<form method="post" action="/referentiels/entrees/{{ e.id }}/archiver" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bouton secondaire petit">{{ 'Archiver' if e.actif else 'Réactiver' }}</button></form>{% endif %}
-    {% if peut_ecrire %}<details><summary>Modifier</summary><form method="post" action="/referentiels/entrees/{{ e.id }}" class="formulaire">{% include "referentiels/_entree.html" %}<button class="bouton petit">Enregistrer</button></form></details>{% endif %}
   </td></tr>
-{% else %}<tr><td colspan="{{ r.attributs|length + 4 }}" class="vide">Référentiel vide.</td></tr>{% endfor %}</tbody></table></div>
-{% if peut_ecrire %}<div class="carte"><h2>Ajouter une entrée</h2><form method="post" action="/referentiels/{{ r.code }}/entrees" class="formulaire">{% set e = none %}{% include "referentiels/_entree.html" %}<button class="bouton">Ajouter</button></form>
-<p class="discret">Une entrée ajoutée ou modifiée est « à valider ». Indiquez sa source quand elle en a une. Une entrée n'est jamais supprimée : archivée, elle reste lisible dans les éléments qui l'utilisent.</p></div>{% endif %}
+  {% if peut_ecrire %}<tr id="modif-{{ e.id }}" class="ligne-edition" hidden><td colspan="{{ r.attributs|length + 4 }}">
+    <form method="post" action="/referentiels/entrees/{{ e.id }}" class="formulaire"><strong>Modifier « {{ e.libelle }} »</strong>{% include "referentiels/_entree.html" %}
+    <div class="actions-form"><button class="bouton petit">Enregistrer</button> <button type="button" class="bouton secondaire petit" data-basculer="modif-{{ e.id }}">Annuler</button></div></form>
+  </td></tr>{% endif %}
+{% else %}<tr><td colspan="{{ r.attributs|length + 4 }}" class="vide">Cette liste est vide{% if peut_ecrire %} : ajoutez une première entrée ci-dessus{% endif %}.</td></tr>{% endfor %}</tbody></table></div>
+<p class="discret">Une entrée n'est jamais supprimée : archivée, elle reste lisible dans les éléments qui l'utilisent.</p>
 {% endblock %}

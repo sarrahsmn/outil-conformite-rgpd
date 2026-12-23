@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titre %}Paramètres de l'établissement{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>Paramètres de l'établissement</h1><div class="sous-titre">Informations communes, saisies une fois et reprises dans les mentions d'information et les politiques de confidentialité. Chaque texte qui les reprend cite cette page comme source.</div></div></div>
+{% if request.query_params.get('ok') %}<div class="alerte info">Paramètres enregistrés.</div>{% endif %}
+<form method="post" class="carte formulaire"><input type="hidden" name="csrf" value="{{ csrf }}">
+{% for cle, (libelle, aide) in definitions.items() %}{% set p = params.get(cle) %}
+  <div class="champ-form"><label class="titre" for="{{ cle }}">{{ libelle }}</label><div class="aide">{{ aide }}</div>
+    <textarea name="{{ cle }}" id="{{ cle }}" rows="3" {{ 'readonly' if not peut_ecrire }}>{{ p.valeur if p and p.valeur else '' }}</textarea>
+    <div class="aide">{% if p and p.valeur %}Saisi par {{ nom(p.modifie_par) }} le {{ p.modifie_le|date }}.{% else %}Non renseigné.{% endif %}</div></div>
+{% endfor %}
+{% if peut_ecrire %}<button class="bouton">Enregistrer</button>{% endif %}
+</form>
+{% endblock %}

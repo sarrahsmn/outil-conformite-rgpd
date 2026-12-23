@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-STATUTS_CHAMP = {"renseigne": "Renseigné", "manquant": "Manquant", "non_applicable": "Non applicable"}
+STATUTS_CHAMP = {"renseigne": "Renseigné", "manquant": "À compléter", "non_applicable": "Non applicable"}
 TYPES_CHAMP = {
     "texte_court": "Texte court", "texte_long": "Texte long", "date": "Date", "nombre": "Nombre",
     "booleen": "Oui / Non", "liste": "Liste de choix", "liste_multiple": "Liste à choix multiples",

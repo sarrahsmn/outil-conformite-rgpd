@@ -6,7 +6,7 @@
 {% if fonctions %}
 <div class="agent-futur">
   {% for f in fonctions %}<button class="bouton secondaire petit" disabled title="Prévu en phase 2 : agent IA hébergé par l'EFREI, avec validation humaine">{{ f }}</button>{% endfor %}
-  <small>Prévu en phase 2 – aucune IA n'est intégrée au prototype.</small>
+  <small>Prévu en phase 2 – aucune IA n'est intégrée au prototype. <a href="/agents">Espace Agents IA</a></small>
 </div>
 {% endif %}
 {%- endmacro %}
@@ -35,7 +35,8 @@
   {% if peut_modifier %}
   <form method="post" action="/liens/ajouter" class="ligne-form">
     <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="a_type" value="{{ a_type }}"><input type="hidden" name="a_id" value="{{ a_id }}"><input type="hidden" name="retour" value="{{ retour }}">
-    <input type="text" name="b" placeholder="Identifiant à lier (ex. ft-0001, doc-0002, tch-0003, prj-0001)" required>
+    <input type="text" name="b" list="suggestions-{{ a_id }}" data-suggestions="suggestions-{{ a_id }}" autocomplete="off" placeholder="Tapez quelques mots du titre de l'élément à lier" required>
+    <datalist id="suggestions-{{ a_id }}"></datalist>
     <button class="bouton petit">Lier</button>
   </form>
   {% endif %}

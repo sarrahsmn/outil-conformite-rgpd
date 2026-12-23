@@ -71,11 +71,11 @@ async def _erreur_http(request: Request, exc: StarletteHTTPException):
     return rendu(request, "erreur.html", {"code": exc.status_code, "message": exc.detail}, statut=exc.status_code)
 
 
-from app.web import (admin, api, audits, auth, documents, dossiers, elements, generateur,  # noqa: E402
-                     projets, rapports, referentiels, tableau)
+from app.web import (admin, agents, api, audits, auth, documents, dossiers, elements, etablissement,  # noqa: E402
+                     generateur, politique, projets, rapports, referentiels, tableau)
 
 for module in (auth, tableau, elements, documents, dossiers, referentiels, projets, audits, generateur,
-               rapports, admin, api):
+               rapports, etablissement, politique, agents, admin, api):
     app.include_router(module.router)
 
 if revue_active():

@@ -51,7 +51,9 @@ def liste(request: Request, q: str = "", categorie: str = "", nature: str = "", 
         ids = [r["objet_id"] for r in sv.rechercher(db, q) if r["objet_type"] == "document"]
         req = req.filter(Document.id.in_(ids or ["-"]))
     docs = req.order_by(Document.modifie_le.desc()).all()
-    return rendu(request, "ged/liste.html", {
+    nb_a_reviser = filtre_visibilite(db.query(Document).filter_by(archive=False), Document, u).filter(
+        Document.prochaine_revision <= date.today()).count()
+    return rendu(request, "ged/liste.html", {"nb_a_reviser": nb_a_reviser,
         "rubrique": "documents", "docs": docs, "f": request.query_params, "peut_ecrire": peut_ecrire_metier(u),
         "categories": sv.entrees(db, "categories_ged"), "natures": sv.entrees(db, "natures_document"),
         "services": sv.entrees(db, "services"), "lib": lambda i: sv.libelle_entree(db, i)})

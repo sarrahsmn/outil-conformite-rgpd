@@ -9,7 +9,7 @@
     "valeur": {"description": "Valeur saisie ; null si manquant ou non applicable.", "type": ["string", "number", "boolean", "array", "null"]},
     "statut": {"enum": ["renseigne", "manquant", "non_applicable"]},
     "justification": {"type": ["string", "null"], "description": "Obligatoire si statut = non_applicable."},
-    "origine": {"type": "string", "description": "saisie_humaine, generateur_regles ; agent_ia est réservé à la phase 2."},
+    "origine": {"type": "string", "description": "saisie_humaine, generateur_regles, ou agent_ia (proposition d'agent acceptée telle quelle par une personne ; aucun agent n'est développé à ce stade)."},
     "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}}
   },
   "allOf": [
@@ -21,8 +21,8 @@
       "type": "object",
       "required": ["type"],
       "properties": {
-        "type": {"enum": ["document", "saisie_directe"]},
-        "ref_id": {"type": ["string", "null"], "description": "Identifiant du document de la GED (doc-0001) si type = document."},
+        "type": {"enum": ["document", "element", "saisie_directe"], "description": "document de la GED, élément de l'outil (ex. fiche de traitement) ou saisie directe."},
+        "ref_id": {"type": ["string", "null"], "description": "Identifiant du document de la GED (doc-0001) ou de l'élément (ft-0001)."},
         "localisation": {"type": ["string", "null"], "description": "Page, article, paragraphe…"},
         "extrait": {"type": ["string", "null"], "description": "Origine de l'information si saisie directe."},
         "ajoute_le": {"type": "string", "format": "date-time"}

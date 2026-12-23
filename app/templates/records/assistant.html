@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titre %}Nouveau – {{ t.libelle }}{% endblock %}
+{% block fil %}<a href="/elements/{{ t.code }}">{{ t.libelle_pluriel }}</a> › Nouveau{% endblock %}
+{% block contenu %}
+<div class="entete-page"><div><h1>Nouveau : {{ t.libelle }}</h1><div class="sous-titre">Assistant en {{ sections|length + 1 }} étapes. Renseignez ce que vous savez : tout reste modifiable ensuite, et une information laissée vide reste « À compléter ».</div></div></div>
+{% if t.confidentiel_par_defaut %}<div class="alerte info">Cet élément est confidentiel par défaut : seuls vous, le responsable, les personnes autorisées et les administrateurs le verront.</div>{% endif %}
+{% if t.aide %}<div class="alerte info">{{ t.aide }}</div>{% endif %}
+<form method="post" action="/elements/{{ t.code }}/nouveau" class="formulaire assistant" data-assistant>
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="assistant" value="1">
+  <ol class="etapes-titres pas-imprimer">
+    <li>Intitulé</li>{% for sec in sections %}<li>{{ sec.titre }}</li>{% endfor %}
+  </ol>
+  <section class="carte etape">
+    <h2>1. Intitulé</h2>
+    <label class="titre" for="intitule">Intitulé</label>
+    <div class="aide">Un titre court pour retrouver l'élément, sans donnée personnelle (ex. « Demande d'accès – service scolarité – décembre »).</div>
+    <input type="text" id="intitule" name="intitule" required maxlength="300" autofocus>
+  </section>
+  {% for sec in sections %}
+  <section class="carte etape">
+    <h2>{{ loop.index + 1 }}. {{ sec.titre }}</h2>
+    {% for f in sec.champs %}{% set d = f.d %}{% set c = f.c %}{% set k = d.cle %}
+    <div class="champ-form">
+      <label class="titre" for="v__{{ k }}">{{ d.libelle }}{% if d.reference %} <span class="ref">{{ d.reference }}</span>{% endif %}</label>
+      {% if d.aide %}<div class="aide">{{ d.aide }}</div>{% endif %}
+      {% include "records/_champ_saisie.html" %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+  <div class="actions-form assistant-boutons">
+    <button type="button" class="bouton secondaire" data-etape="-1">Précédent</button>
+    <button type="button" class="bouton" data-etape="1">Suivant</button>
+    <button class="bouton" data-creer>Créer</button>
+    <a class="bouton secondaire" href="/elements/{{ t.code }}">Annuler</a>
+  </div>
+</form>
+{% endblock %}

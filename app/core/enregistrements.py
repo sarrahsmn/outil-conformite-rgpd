@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from app.config import parametres
+from app.core import politique as pol
 from app.core import champs as ch
 from app.core import services as sv
 from app.core.types import TYPES, TypeEnregistrement
@@ -63,6 +64,7 @@ def creer(db: Session, t: TypeEnregistrement, intitule: str, u: Utilisateur,
     db.flush()
     sv.journaliser(db, "creation", u.id, t.code, obj.id)
     reindexer(db, obj)
+    pol.signaler(db, obj, u, creation=True)
     return obj
 
 
@@ -160,6 +162,7 @@ def mettre_a_jour(db: Session, obj: Enregistrement, u: Utilisateur, *, champs: d
         obj.modifie_par = u.id
         sv.journaliser(db, "modification", u.id, obj.type, obj.id, changements=diff)
         reindexer(db, obj)
+        pol.signaler(db, obj, u)
     return diff
 
 
@@ -178,6 +181,8 @@ def figer_version(db: Session, obj: Enregistrement, u: Utilisateur, commentaire:
                                   commentaire=commentaire, cree_par=u.id)
         db.add(v)
     sv.journaliser(db, "validation", u.id, obj.type, obj.id, detail=f"Version {obj.version} validée")
+    if obj.type == "politique":
+        pol.marquer_revue(db, obj, u, f"revue : version {obj.version} validée")
     return v
 
 
@@ -237,6 +242,8 @@ def representation(db: Session, obj: Enregistrement, version_snap: dict | None =
             if s.get("type") == "document":
                 doc = db.get(Document, s.get("ref_id"))
                 srcs.append(f"{doc.titre if doc else s.get('ref_id')}{' – ' + s['localisation'] if s.get('localisation') else ''}")
+            elif s.get("type") == "element":
+                srcs.append(f"{r(s.get('ref_id'))}{' : ' + s['extrait'] if s.get('extrait') else ''}")
             else:
                 srcs.append(f"{s.get('extrait') or ''}{' – ' + s['localisation'] if s.get('localisation') else ''}")
         lignes_champs.append([d["libelle"], val, "; ".join(srcs)])

@@ -59,7 +59,9 @@ tests/                 tests automatisés (pytest)
 | `liens` | liens entre objets, uniques et lus dans les deux sens |
 | `commentaires`, `evenements` | commentaires et journal (créations, modifications avec différences, validations, connexions, exports, téléchargements) |
 | `rapports_activite`, `activites_manuelles` | rapport d'activité du DPO |
-| `propositions_agents` | réservée aux futurs agents (phase 2) : aucune écriture en phase 1 |
+| `propositions_agents` | propositions des futurs agents, acceptées, corrigées ou refusées par une personne (espace Agents IA). Aucun agent n'y écrit aujourd'hui |
+| `questions_agents` | carnet de questions et cas d'usage pour concevoir les futurs agents (l'outil n'y répond pas) |
+| `parametres_etablissement` | informations communes saisies par l'équipe (responsable, DPO, droits, autorité de contrôle), reprises avec leur source |
 | `observations_revue` | mode revue uniquement |
 
 Les identifiants sont lisibles et préfixés (`ft-0001`, `tch-0012`, `doc-0003`, `rap-0001`).
@@ -80,10 +82,30 @@ l'ouverture du formulaire est refusé (« modifié par quelqu'un d'autre ») au 
 Valider un élément fige un instantané (version n). Une modification ultérieure ouvre la version n+1
 en brouillon. Les versions validées restent consultables, comparables et exportables.
 
+## Ergonomie (lot 3)
+
+- Menu : `MENU` dans `app/web/commun.py` (9 rubriques, sous-entrées de la rubrique ouverte) ; `NAVIGATION`
+  reste la liste à plat des modules utilisée par le mode revue.
+- Accueil : `app/core/a_traiter.py` construit les listes « À traiter » à partir des seules valeurs saisies.
+- Sections des fiches : `app/core/sections.py` (proposition à relire ; un champ non listé va dans
+  « Autres informations »). Elles servent à la fiche, au formulaire complet et aux assistants.
+- Saisie sur place : `POST /elements/{type}/{id}/champ/{cle}`, mêmes règles que le formulaire complet
+  (révision, « non applicable » justifié, sources).
+- Liens : `GET /liens/suggestions` propose les éléments visibles d'après la recherche plein texte.
+
 ## Préparation de la phase 2 (agents)
 
 - Les sources des champs, la nature des documents et l'indicateur « source pour agents » existent déjà.
-- La table `propositions_agents` est prévue pour recevoir des propositions soumises à validation humaine.
+- L'espace **Agents IA** (`/agents`, `app/core/agents.py`) liste les fonctions prévues (toutes « Non
+  développé »), présente les propositions à valider (accepter, corriger, refuser avec motif ; une
+  acceptation telle quelle porte l'origine `agent_ia` et garde les sources de la proposition), tient le
+  journal de ces décisions et le carnet de questions.
+- Politique de confidentialité (`app/core/politique.py`) : la création ou la modification d'une fiche de
+  traitement, ou la modification d'un contrat lié à une fiche, marque les politiques concernées
+  « à revoir » et crée une tâche de mise à jour (une seule ouverte par politique). Le texte peut être
+  reconstruit depuis le registre et les paramètres de l'établissement ; les informations absentes
+  restent « [À compléter : …] ». Le signalement disparaît quand une personne marque la politique
+  comme revue, la reconstruit ou en valide une version.
 - L'API JSON en lecture (`/api/...`) expose les éléments avec les mêmes règles d'accès que l'interface.
 - Aucun appel à un service d'IA n'existe dans le code.
 
