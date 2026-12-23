@@ -19,6 +19,7 @@
   <button class="bouton petit">Créer</button></form>
 <ul class="discret"><li>Administrateur : tout, y compris comptes, référentiels et modèles.</li><li>Membre de l'équipe RGPD : lecture et écriture sur tout le métier.</li><li>Contributeur : lecture des éléments non confidentiels, modification de ses propres tâches.</li><li>Lecteur : lecture seule des éléments non confidentiels.</li></ul>
 </div>
+<div class="carte"><h2>Paramètres de l'établissement</h2><p class="discret">Responsable du traitement, DPO, modalités d'exercice des droits, autorité de contrôle : repris dans les mentions et les politiques.</p><a class="bouton secondaire" href="/parametres/etablissement">Ouvrir les paramètres</a></div>
 <div class="carte"><h2>Modèles de champs</h2><p class="discret">Définissent les champs de chaque type d'élément. Modifier un modèle crée une nouvelle version à valider ; les éléments existants gardent leurs valeurs.</p>
 <table class="tableau"><thead><tr><th>Modèle</th><th>Version</th><th>Champs</th><th>État</th></tr></thead><tbody>{% for m in modeles %}<tr><td><a href="/admin/modeles/{{ m.id }}">{{ m.intitule }}</a></td><td>{{ m.version }}</td><td>{{ m.champs|length }}</td><td><span class="pastille {{ m.etat }}">{{ 'Validé' if m.etat == 'valide' else 'Brouillon à valider' }}</span></td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

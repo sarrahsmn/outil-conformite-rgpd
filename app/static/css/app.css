@@ -143,3 +143,18 @@ pre.json { background: #0f1b2a; color: #d7e3f2; padding: 12px; border-radius: va
 .fc .evt-termine { background: #2e7d4f !important; border-color: #2e7d4f !important; opacity: .7; }
 .pas-imprimer {}
 @media print { .navigation, .barre-haut, .bandeau-fictif, .pas-imprimer, .mode-revue-bouton { display: none !important; } }
+
+/* Listes de valeurs : ligne d'édition et actions */
+.actions-ligne { white-space: nowrap; }
+.actions-ligne form, .actions-ligne button { margin: 2px 0; }
+tr.ligne-edition td { background: #f6f9fc; padding: 12px 16px; }
+.actions-form { margin-top: 10px; display: flex; gap: 8px; }
+details.avance { margin-top: 8px; }
+details.avance summary { cursor: pointer; color: var(--gris); font-size: 13px; }
+.graphiques-compacts canvas { max-height: 220px; }
+
+/* Espace Agents IA */
+.onglets-ancres { margin: 0 0 1rem; }
+.carte.proposition blockquote { margin: .5rem 0; padding: .5rem .75rem; border-left: 3px solid var(--bordure, #ccc); white-space: normal; }
+.bouton.petit.actif { font-weight: 600; text-decoration: underline; }
+.barre-boutons { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .5rem 0 1rem; }

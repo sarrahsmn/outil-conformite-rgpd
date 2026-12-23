@@ -6,7 +6,7 @@
 {% if fonctions %}
 <div class="agent-futur">
   {% for f in fonctions %}<button class="bouton secondaire petit" disabled title="Prévu en phase 2 : agent IA hébergé par l'EFREI, avec validation humaine">{{ f }}</button>{% endfor %}
-  <small>Prévu en phase 2 – aucune IA n'est intégrée au prototype.</small>
+  <small>Prévu en phase 2 – aucune IA n'est intégrée au prototype. <a href="/agents">Espace Agents IA</a></small>
 </div>
 {% endif %}
 {%- endmacro %}

@@ -1,0 +1,10 @@
+<div class="champ-form"><label class="titre">Question ou cas d'usage</label><textarea name="texte" rows="2" required placeholder="Ex. : quelles fiches de traitement n'ont pas de durée de conservation ?">{{ q.texte if q else '' }}</textarea></div>
+<div class="grille grille-3">
+  <div class="champ-form"><label class="titre">Agent visé</label><input type="text" name="agent" list="agents-prevus" value="{{ q.agent or '' if q else '' }}"></div>
+  <div class="champ-form"><label class="titre">Module concerné</label><input type="text" name="module" list="modules-outil" value="{{ q.module or '' if q else '' }}"></div>
+  <div class="champ-form"><label class="titre">Statut</label><select name="statut">{% for code, lib in STATUTS_QUESTION.items() %}<option value="{{ code }}" {{ 'selected' if q and q.statut == code }}>{{ lib }}</option>{% endfor %}</select></div>
+</div>
+<div class="champ-form"><label class="titre">Documents ou sources utiles (facultatif)</label><input type="text" name="documents" value="{{ q.documents or '' if q else '' }}"></div>
+<div class="champ-form"><label class="titre">Note (facultatif)</label><input type="text" name="note" value="{{ q.note or '' if q else '' }}"></div>
+<datalist id="agents-prevus">{% for a in agents_prevus %}<option value="{{ a }}">{% endfor %}</datalist>
+<datalist id="modules-outil">{% for mo in modules %}<option value="{{ mo }}">{% endfor %}</datalist>

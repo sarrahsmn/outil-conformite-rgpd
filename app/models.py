@@ -277,6 +277,22 @@ class Proposition(Base):
     cree_le: Mapped[datetime] = mapped_column(DateTime, default=maintenant)
 
 
+class QuestionAgent(Base):
+    """Carnet de questions et de cas d'usage pour les futurs agents IA : l'outil n'y répond pas."""
+    __tablename__ = "questions_agents"
+    id: Mapped[str] = mapped_column(String(20), primary_key=True)
+    texte: Mapped[str] = mapped_column(Text)
+    agent: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    module: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    documents: Mapped[str | None] = mapped_column(Text, nullable=True)
+    statut: Mapped[str] = mapped_column(String(20), default="a_etudier")
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    auteur: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    cree_le: Mapped[datetime] = mapped_column(DateTime, default=maintenant)
+    modifie_le: Mapped[datetime] = mapped_column(DateTime, default=maintenant)
+    modifie_par: Mapped[str | None] = mapped_column(String(20), nullable=True)
+
+
 class FiltreEnregistre(Base):
     __tablename__ = "filtres_enregistres"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -326,3 +342,12 @@ class ActiviteManuelle(Base):
     confidentialite: Mapped[str] = mapped_column(String(20), default="interne")
     cree_le: Mapped[datetime] = mapped_column(DateTime, default=maintenant)
     cree_par: Mapped[str | None] = mapped_column(String(20), nullable=True)
+
+
+class ParametreEtablissement(Base):
+    """Information commune à l'établissement (responsable du traitement, DPO…), saisie dans l'interface."""
+    __tablename__ = "parametres_etablissement"
+    cle: Mapped[str] = mapped_column(String(40), primary_key=True)
+    valeur: Mapped[str | None] = mapped_column(Text, nullable=True)
+    modifie_le: Mapped[datetime] = mapped_column(DateTime, default=maintenant)
+    modifie_par: Mapped[str | None] = mapped_column(String(20), nullable=True)

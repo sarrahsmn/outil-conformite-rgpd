@@ -12,8 +12,8 @@
   </div>
 {% endfor %}
 </div>
-<div class="grille grille-2">
-  {% for cle, titre in [('taches', 'Tâches par nature de statut'), ('demande', "Demandes d'exercice de droits par statut"), ('violation', 'Violations par statut'), ('avis', 'Avis RGPD par statut')] %}
+<div class="grille grille-3 graphiques-compacts">
+  {% for cle, titre in [('taches', 'Tâches par nature de statut'), ('contrat', 'Contrats par statut'), ('demande', "Demandes d'exercice de droits par statut"), ('violation', 'Violations par statut'), ('avis', 'Avis RGPD par statut')] %}
   {% set g = graphiques[cle] %}
   <div class="carte"><h3>{{ titre }}</h3>
     {% if g.valeurs and g.valeurs|sum > 0 %}<canvas data-type="doughnut" height="160" data-libelles='{{ g.libelles|tojson }}' data-valeurs='{{ g.valeurs|tojson }}'></canvas>

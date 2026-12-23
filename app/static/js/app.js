@@ -29,6 +29,17 @@
     compteur.value = n + 1;
   });
 
+  // Bouton qui affiche ou masque un bloc (ligne d'édition, formulaire d'ajout)
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-basculer]");
+    if (!b) return;
+    e.preventDefault();
+    var bloc = document.getElementById(b.dataset.basculer);
+    if (!bloc) return;
+    bloc.hidden = !bloc.hidden;
+    if (!bloc.hidden) { var champ = bloc.querySelector("input[type=text], textarea"); if (champ) champ.focus(); }
+  });
+
   // Case « non applicable » : affiche la justification
   document.addEventListener("change", function (e) {
     var c = e.target;

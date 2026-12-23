@@ -74,7 +74,7 @@ def liste(request: Request, type_: str, q: str = "", statut: str = "", archives:
                "responsable": sv.nom_utilisateur(db, o.responsable_id),
                "parent": db.get(Enregistrement, o.parent_id) if o.parent_id else None} for o in objets]
     return rendu(request, "records/liste.html", {
-        "rubrique": t.rubrique, "t": t, "lignes": lignes, "q": q, "statut": statut, "archives": archives,
+        "rubrique": "politique" if t.code == "politique" else t.rubrique, "t": t, "lignes": lignes, "q": q, "statut": statut, "archives": archives,
         "tri": tri, "statuts": sv.entrees(db, t.statuts) if t.statuts else [], "parent": parent,
         "peut_ecrire": peut_ecrire_metier(u), "modele": en.modele(db, type_),
     })
@@ -89,7 +89,7 @@ def formulaire_creation(request: Request, type_: str, parent: str = "", db: Sess
     if t.parent:
         parents = filtre_visibilite(db.query(Enregistrement).filter_by(type=t.parent, archive=False),
                                     Enregistrement, u).order_by(Enregistrement.intitule).all()
-    return rendu(request, "records/nouveau.html", {"rubrique": t.rubrique, "t": t, "parents": parents,
+    return rendu(request, "records/nouveau.html", {"rubrique": "politique" if t.code == "politique" else t.rubrique, "t": t, "parents": parents,
                                                    "parent": parent})
 
 
@@ -138,7 +138,7 @@ def page_registre(request: Request, type_: str, db: Session = Depends(get_db), u
     objets = filtre_visibilite(db.query(Enregistrement).filter_by(type=type_, archive=False),
                                Enregistrement, u).order_by(Enregistrement.id).all()
     rep = en.representation_registre(db, t, objets)
-    return rendu(request, "records/registre.html", {"rubrique": t.rubrique, "t": t, "rep": rep})
+    return rendu(request, "records/registre.html", {"rubrique": "politique" if t.code == "politique" else t.rubrique, "t": t, "rep": rep})
 
 
 @router.get("/elements/{type_}/{id_}")
@@ -154,7 +154,10 @@ def fiche(request: Request, type_: str, id_: str, db: Session = Depends(get_db),
         srcs = []
         for s in c.get("sources") or []:
             doc = db.get(Document, s.get("ref_id")) if s.get("type") == "document" else None
-            srcs.append({"s": s, "doc": doc})
+            elt = db.get(Enregistrement, s.get("ref_id")) if s.get("type") == "element" and s.get("ref_id") else None
+            if elt is not None and not exiger_visible_bool(u, elt):
+                elt = None
+            srcs.append({"s": s, "doc": doc, "elt": elt})
         champs_aff.append({"d": d, "c": c, "texte": ch.valeur_affichee(c, d, r), "sources": srcs,
                            "ids": c["valeur"] if d.get("type") == "lien" and isinstance(c["valeur"], list) else []})
     liens = []
@@ -174,7 +177,7 @@ def fiche(request: Request, type_: str, id_: str, db: Session = Depends(get_db),
     clauses = {c.id: c for c in db.query(Enregistrement).filter_by(type="clause").all()} if t.lignes else {}
     from app.core.services import entrees
     return rendu(request, "records/fiche.html", {
-        "rubrique": t.rubrique, "t": t, "obj": obj, "champs": champs_aff, "compte": ch.compter(obj.champs, defs),
+        "rubrique": "politique" if t.code == "politique" else t.rubrique, "t": t, "obj": obj, "champs": champs_aff, "compte": ch.compter(obj.champs, defs),
         "statut": sv.libelle_entree(db, obj.statut_id), "responsable": sv.nom_utilisateur(db, obj.responsable_id),
         "valide_par": sv.nom_utilisateur(db, obj.valide_par),
         "taches": [dict(l, nature=sv.nature_statut(db, l["obj"].statut_id), statut=sv.libelle_entree(db, l["obj"].statut_id)) for l in taches],
@@ -186,6 +189,7 @@ def fiche(request: Request, type_: str, id_: str, db: Session = Depends(get_db),
         "statuts_tache": entrees(db, "statuts_tache"),
         "modele": en.modele(db, type_),
         "reponses": db.query(Enregistrement).filter_by(type="reponse_audit", parent_id=id_).all() if type_ == "campagne_audit" else [],
+        "a_revoir": (obj.extra or {}).get("a_revoir") if type_ == "politique" else None,
     })
 
 
@@ -227,12 +231,15 @@ def formulaire_modification(request: Request, type_: str, id_: str, db: Session 
         srcs = []
         for s in c.get("sources") or []:
             doc = db.get(Document, s.get("ref_id")) if s.get("type") == "document" else None
-            srcs.append({"s": s, "doc": doc})
+            elt = db.get(Enregistrement, s.get("ref_id")) if s.get("type") == "element" and s.get("ref_id") else None
+            if elt is not None and not exiger_visible_bool(u, elt):
+                elt = None
+            srcs.append({"s": s, "doc": doc, "elt": elt})
         champs_form.append({"d": d, "c": c, "options": options, "sources": srcs})
     documents = filtre_visibilite(db.query(Document).filter_by(archive=False), Document, u).order_by(Document.titre).all()
     clauses = db.query(Enregistrement).filter_by(type="clause", archive=False).order_by(Enregistrement.intitule).all()
     return rendu(request, "records/modifier.html", {
-        "rubrique": t.rubrique, "t": t, "obj": obj, "champs": champs_form, "documents": documents,
+        "rubrique": "politique" if t.code == "politique" else t.rubrique, "t": t, "obj": obj, "champs": champs_form, "documents": documents,
         "statuts": sv.entrees(db, t.statuts) if t.statuts else [], "clauses": clauses,
         "utilisateurs": db.query(Utilisateur).filter_by(actif=True).order_by(Utilisateur.nom_affiche).all(),
         "modele": en.modele(db, type_),
@@ -365,7 +372,7 @@ def voir_version(request: Request, type_: str, id_: str, numero: int, db: Sessio
         a = ch.valeur_affichee(v.instantane["champs"].get(d["cle"]), d, r)
         b = ch.valeur_affichee(actuel["champs"].get(d["cle"]), d, r)
         comparaison.append({"libelle": d["libelle"], "version": a, "actuel": b, "change": a != b})
-    return rendu(request, "records/version.html", {"rubrique": t.rubrique, "t": t, "obj": obj, "v": v,
+    return rendu(request, "records/version.html", {"rubrique": "politique" if t.code == "politique" else t.rubrique, "t": t, "obj": obj, "v": v,
                                                    "comparaison": comparaison, "nom": lambda i: sv.nom_utilisateur(db, i)})
 
 

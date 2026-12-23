@@ -19,6 +19,12 @@
   </div>
 </div>
 {{ m.agent_futur(t.fonctions_agent) }}
+{% if a_revoir %}<div class="alerte attention"><strong>Politique à revoir</strong> depuis le {{ a_revoir.depuis|date }} : des éléments du registre qu'elle couvre ont changé.
+  <ul>{% for mo in a_revoir.motifs %}<li>{{ mo.motif }} : <a href="/elements/{{ mo.objet_type }}/{{ mo.objet_id }}">{{ mo.intitule }}</a> ({{ mo.le|date }})</li>{% endfor %}</ul>
+  {% if peut_ecrire %}<div class="ligne-form pas-imprimer"><a class="bouton" href="/politiques/{{ obj.id }}/construire">Reconstruire depuis le registre</a>
+  <form method="post" action="/politiques/{{ obj.id }}/revue"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="bouton secondaire">Marquer comme revue</button></form></div>{% endif %}
+  <p class="discret">Le signalement disparaît aussi quand une nouvelle version de la politique est validée.</p></div>
+{% elif t.code == 'politique' and peut_ecrire and not obj.archive %}<div class="alerte info pas-imprimer">Le texte peut être assemblé à partir des fiches de traitement couvertes et des paramètres de l'établissement : <a href="/politiques/{{ obj.id }}/construire">construire depuis le registre</a>.</div>{% endif %}
 
 <div class="colonnes">
 <div>
@@ -44,7 +50,7 @@
         {% else %}{{ f.texte|nl2br }}{% endif %}
       </div>
       {% if f.sources %}<div class="sources">Sources :
-        {% for s in f.sources %}{% if s.doc %}<a href="/documents/{{ s.doc.id }}">{{ s.doc.titre }}</a>{% elif s.s.type == 'document' %}{{ s.s.ref_id }} (document introuvable){% else %}saisie directe : « {{ s.s.extrait }} »{% endif %}{% if s.s.localisation %} – {{ s.s.localisation }}{% endif %}{% if not loop.last %} ; {% endif %}{% endfor %}
+        {% for s in f.sources %}{% if s.doc %}<a href="/documents/{{ s.doc.id }}">{{ s.doc.titre }}</a>{% elif s.s.type == 'document' %}{{ s.s.ref_id }} (document introuvable){% elif s.s.type == 'element' %}{% if s.elt %}<a href="/elements/{{ s.elt.type }}/{{ s.elt.id }}">{{ s.elt.intitule }} ({{ s.elt.id }})</a>{% else %}élément {{ s.s.ref_id }}{% endif %}{% if s.s.extrait %} : {{ s.s.extrait }}{% endif %}{% else %}saisie directe : « {{ s.s.extrait }} »{% endif %}{% if s.s.localisation %} – {{ s.s.localisation }}{% endif %}{% if not loop.last %} ; {% endif %}{% endfor %}
       </div>{% endif %}
     </div>
     {% else %}<p class="vide">Aucun champ défini dans le modèle.</p>{% endfor %}

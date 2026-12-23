@@ -8,7 +8,7 @@ plutôt que 0.
 from __future__ import annotations
 
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 
 from sqlalchemy.orm import Session
 
@@ -16,7 +16,7 @@ from app.core import champs as ch
 from app.core import enregistrements as en
 from app.core import services as sv
 from app.core.securite import filtre_visibilite
-from app.models import Document, Enregistrement, Tache, Utilisateur
+from app.models import Enregistrement, Tache, Utilisateur
 
 
 def indicateur(id_, libelle, valeur, calcul, detail=None, lien=None):
@@ -71,17 +71,38 @@ def tableau_de_bord(db: Session, u: Utilisateur) -> dict:
                                manquants if objs else None,
                                "Somme des champs au statut « Manquant » sur les éléments actifs. Mesure la saisie, pas la conformité.",
                                f"{len(objs)} élément(s)" if objs else "Aucun élément : non calculable", lien))
-    docs = filtre_visibilite(db.query(Document).filter_by(archive=False), Document, u).all()
-    a_reviser = [d for d in docs if d.prochaine_revision and d.prochaine_revision <= aujourd_hui]
-    inds.append(indicateur("docs_revision", "Documents à réviser", len(a_reviser) if docs else None,
-                           "Documents actifs dont la date de prochaine révision est atteinte.",
-                           f"{sum(1 for d in docs if not d.prochaine_revision)} document(s) sans date de révision" if docs else "Aucun document",
-                           "/documents?a_reviser=1"))
+    # Contrats : répartition par statut (ce qui est saisi), jamais une appréciation du contrat
+    contrats = filtre_visibilite(db.query(Enregistrement).filter_by(type="contrat", archive=False), Enregistrement, u).all()
+    par_statut = Counter(sv.libelle_entree(db, o.statut_id) or "Sans statut" for o in contrats)
+    analyses = filtre_visibilite(db.query(Enregistrement).filter_by(type="analyse_contrat", archive=False),
+                                 Enregistrement, u).all()
+    analyses_ouvertes = sum(1 for a in analyses if a.etat_validation != "valide")
+    fin_proche, sans_fin = 0, 0
+    for o in contrats:
+        fin = ch.normaliser(o.champs.get("date_fin")).get("valeur")
+        try:
+            d = date.fromisoformat(str(fin)[:10]) if fin else None
+        except ValueError:
+            d = None
+        if d is None:
+            sans_fin += 1
+        elif aujourd_hui <= d <= aujourd_hui + timedelta(days=90):
+            fin_proche += 1
+    morceaux = [f"{n} {lib.lower()}" for lib, n in par_statut.most_common()]
+    if contrats:
+        morceaux.append(f"{analyses_ouvertes} analyse(s) contractuelle(s) non validée(s)")
+        morceaux.append(f"{fin_proche} fin de contrat dans les 90 jours"
+                        + (f" ({sans_fin} sans date de fin saisie)" if sans_fin else ""))
+    inds.append(indicateur("contrats_avancement", "Avancement des contrats", len(contrats) if contrats else None,
+                           "Contrats actifs, répartis selon leur statut de suivi ; analyses contractuelles dont la "
+                           "version n'est pas validée ; contrats dont la « Date de fin » saisie tombe dans les 90 "
+                           "prochains jours. Décrit l'état du suivi, pas la qualité des contrats.",
+                           " · ".join(morceaux) if contrats else "Aucun contrat : non calculable", "/contrats"))
     graphiques = {
         "taches": {"libelles": ["À faire", "En cours", "Terminé", "Sans statut"],
                    "valeurs": [rep["a_faire"], rep["en_cours"], rep["termine"], rep["sans_statut"]]},
     }
-    for code in ("demande", "violation", "avis"):
+    for code in ("demande", "violation", "avis", "contrat"):
         objs = filtre_visibilite(db.query(Enregistrement).filter_by(type=code, archive=False), Enregistrement, u).all()
         c = Counter(sv.libelle_entree(db, o.statut_id) or "Sans statut" for o in objs)
         graphiques[code] = {"libelles": list(c.keys()), "valeurs": list(c.values())}

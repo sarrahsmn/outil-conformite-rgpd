@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block titre %}Référentiels{% endblock %}
 {% block contenu %}
-<div class="entete-page"><div><h1>Référentiels</h1><div class="sous-titre">Listes communes utilisées par tous les modules. Les entrées issues de sources publiques citent leur source et restent « à valider » tant que le DPO ne les a pas validées.</div></div>
+<div class="entete-page"><div><h1>Référentiels</h1><div class="sous-titre">Listes communes utilisées par tous les modules. Les entrées issues de sources publiques citent leur source et restent « à valider » tant que le DPO ne les a pas validées.</div><div class="sous-titre"><strong>Pour modifier une liste, cliquez sur son nom</strong> : vous pourrez y ajouter, modifier, valider ou archiver ses entrées.</div></div>
 <div class="actions"><a class="bouton secondaire" href="/referentiels/export.json">Exporter (JSON)</a></div></div>
 {% for groupe, titre in [('metier', 'Référentiels métier'), ('parametrage', 'Paramétrage')] %}
 <div class="carte"><h2>{{ titre }}</h2><table class="tableau"><thead><tr><th>Référentiel</th><th>Entrées actives</th><th>À valider</th><th>Description</th></tr></thead><tbody>

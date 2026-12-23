@@ -34,11 +34,13 @@ toute préparation à la production avec la DSI.
 | Sensibilisation | Campagnes, contenus, quiz |
 | Audits | Questionnaires, campagnes, réponses par service, rapport de campagne (sans évaluation) |
 | Documentation RGPD | Fiches de traitement (registre), AIPD, politiques, mentions, dossiers de contrôle |
-| Générateur de mentions | Trame d'information art. 13/14 à partir de questions, à compléter |
+| Politique de confidentialité | Politiques reliées au registre : signalement « à revoir » et tâche quand une fiche ou un contrat change, construction du texte depuis le registre |
+| Générateur de mentions | Mention art. 13/14 à partir de questions et de précisions (reprises des paramètres de l'établissement ou d'une fiche, avec leur source) |
 | Rapport d'activité du DPO | Consolidation des activités, éditeur, indicateurs, figeage, exports, archivage GED |
 | Documents (GED) | Import contrôlé, versions, extraction de texte, recherche, structure des textes |
+| Agents IA | Préparation des futurs agents : fonctions prévues, propositions à valider, journal, carnet de questions. Aucun agent ni IA intégrés |
 | Référentiels | Listes communes, sources, validation, archivage |
-| Administration | Comptes locaux, modèles de champs, journal, sauvegarde JSON |
+| Administration | Comptes locaux, paramètres de l'établissement, modèles de champs, journal, sauvegarde JSON |
 | Revue du prototype | Mode temporaire pour les observations du tuteur (voir plus bas) |
 
 Exports : PDF, Word, Excel (pour les contenus en tableau) et JSON, à partir d'une représentation

@@ -25,9 +25,11 @@ NAVIGATION = [
     ("sensibilisation", "Sensibilisation", "/elements/campagne_sensibilisation", "✦"),
     ("audits", "Audits de conformité", "/audits", "✓"),
     ("documentation", "Documentation RGPD", "/documentation", "▤"),
+    ("politique", "Politique de confidentialité", "/elements/politique", "⚖"),
     ("generateur", "Générateur de mentions", "/generateur", "❖"),
     ("rapport", "Rapport d'activité du DPO", "/rapports", "▦"),
     ("documents", "Documents (GED)", "/documents", "🗀"),
+    ("agents", "Agents IA", "/agents", "✧"),
     ("referentiels", "Référentiels", "/referentiels", "≡"),
     ("admin", "Administration", "/admin", "⚙"),
 ]
