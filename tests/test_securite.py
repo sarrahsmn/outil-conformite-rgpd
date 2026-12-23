@@ -93,3 +93,33 @@ def test_mot_de_passe_hache(application):
     with SessionLocal() as db:
         u = db.query(Utilisateur).filter_by(identifiant="admin").first()
         assert u.mot_de_passe.startswith("$argon2")
+
+
+def test_connexion_automatique_reservee_au_mode_demo_local(monkeypatch):
+    """APP_CONNEXION_AUTO n'a d'effet qu'en environnement demo, sur 127.0.0.1."""
+    from app import config
+    for env, hote, attendu in (("demo", "127.0.0.1", True), ("dev", "127.0.0.1", False), ("prod", "127.0.0.1", False),
+                               ("test", "127.0.0.1", False), ("demo", "0.0.0.0", False)):
+        monkeypatch.setenv("APP_ENV", env)
+        monkeypatch.setenv("APP_HOST", hote)
+        monkeypatch.setenv("APP_CONNEXION_AUTO", "1")
+        assert config.charger_parametres().connexion_auto is attendu, (env, hote)
+    monkeypatch.setenv("APP_ENV", "demo")
+    monkeypatch.setenv("APP_HOST", "127.0.0.1")
+    monkeypatch.delenv("APP_CONNEXION_AUTO")
+    assert config.charger_parametres().connexion_auto is False
+
+
+def test_connexion_automatique_refusee_hors_du_poste_local(application, monkeypatch):
+    """Même activée en mode démo, la connexion automatique est refusée à une requête qui ne vient pas de 127.0.0.1."""
+    import dataclasses
+
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    from app.web import auth
+    monkeypatch.setattr(auth, "parametres", dataclasses.replace(auth.parametres, env="demo", connexion_auto=True))
+    r = TestClient(app).get("/connexion", follow_redirects=False)  # client « testclient », pas 127.0.0.1
+    assert r.status_code == 200 and "mot_de_passe" in r.text
+    r = TestClient(app, client=("127.0.0.1", 50000)).get("/connexion", follow_redirects=False)
+    assert r.status_code == 200  # aucun compte « demo » dans la base de test : pas de connexion

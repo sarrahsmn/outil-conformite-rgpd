@@ -176,3 +176,27 @@ details.avance summary { cursor: pointer; color: var(--gris); font-size: 13px; }
 .barre-piste span { display: block; height: 100%; background: #3d7ab8; }
 .barre-valeur { min-width: 2ch; text-align: right; font-weight: 600; }
 .grille { align-items: start; }
+
+/* Fiches en sections, saisie sur place */
+.progression-carte { padding-bottom: 10px; }
+.progression { background: #e8eef5; border-radius: 6px; height: 10px; overflow: hidden; margin: 8px 0; }
+.progression span { display: block; height: 100%; background: var(--vert, #2e7d4f); }
+.section-fiche h2 { display: flex; align-items: baseline; gap: 10px; }
+.champ-lecture { padding: 10px 0; border-top: 1px solid #edf0f4; }
+.champ-lecture:first-of-type { border-top: 0; }
+.champ-entete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.champ-entete .bouton { margin-left: auto; }
+.valeur-champ { margin-top: 4px; }
+.saisie-sur-place { margin-top: 8px; padding: 12px; background: #f6f8fb; border: 1px solid #dde4ee; border-radius: 6px; }
+.choix-multiples { border: 1px solid #d4dbe5; border-radius: 6px; padding: 6px 8px; background: #fff; }
+.choix-liste { max-height: 220px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px 12px; }
+.choix-liste label { display: flex; gap: 6px; align-items: flex-start; font-weight: normal; padding: 2px 0; }
+.filtre-choix { width: 100%; margin-bottom: 6px; }
+
+/* Assistant en étapes */
+.etapes-titres { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 12px; counter-reset: etape; }
+.etapes-titres li { counter-increment: etape; padding: 6px 12px; border-radius: 16px; background: #eef0f3; color: var(--gris, #555); font-size: 13px; cursor: pointer; }
+.etapes-titres li::before { content: counter(etape) ". "; }
+.etapes-titres li.actif { background: var(--bleu, #1f3a5f); color: #fff; }
+.etapes-titres li.fait { background: #e3f2e8; color: var(--vert, #2e7d4f); }
+.assistant-boutons { margin-top: 12px; }

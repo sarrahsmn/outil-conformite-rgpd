@@ -82,6 +82,17 @@ l'ouverture du formulaire est refusé (« modifié par quelqu'un d'autre ») au 
 Valider un élément fige un instantané (version n). Une modification ultérieure ouvre la version n+1
 en brouillon. Les versions validées restent consultables, comparables et exportables.
 
+## Ergonomie (lot 3)
+
+- Menu : `MENU` dans `app/web/commun.py` (9 rubriques, sous-entrées de la rubrique ouverte) ; `NAVIGATION`
+  reste la liste à plat des modules utilisée par le mode revue.
+- Accueil : `app/core/a_traiter.py` construit les listes « À traiter » à partir des seules valeurs saisies.
+- Sections des fiches : `app/core/sections.py` (proposition à relire ; un champ non listé va dans
+  « Autres informations »). Elles servent à la fiche, au formulaire complet et aux assistants.
+- Saisie sur place : `POST /elements/{type}/{id}/champ/{cle}`, mêmes règles que le formulaire complet
+  (révision, « non applicable » justifié, sources).
+- Liens : `GET /liens/suggestions` propose les éléments visibles d'après la recherche plein texte.
+
 ## Préparation de la phase 2 (agents)
 
 - Les sources des champs, la nature des documents et l'indicateur « source pour agents » existent déjà.

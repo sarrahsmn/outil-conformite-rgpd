@@ -24,6 +24,8 @@ avec la DSI.
 | Recherche, téléchargements, exports | mêmes restrictions d'accès que la consultation |
 | Formulaires | jeton anti-CSRF sur toutes les actions ; cookie de session `SameSite=Strict` ; expiration après inactivité (SESSION_MINUTES) |
 | En-têtes | CSP, X-Frame-Options DENY, nosniff, no-referrer, no-store |
+| Connexion automatique (démo) | `APP_CONNEXION_AUTO=1` ouvre directement le compte « demo », uniquement si `APP_ENV=demo`, si l'application écoute sur 127.0.0.1 et si la requête vient du poste lui-même ; sans effet en dev, test et production ; chaque ouverture est journalisée (`connexion_auto`). Utilisé par `lancer-demo.bat` |
+| Aperçu en ligne | l'aperçu cliquable (artefact privé) est une copie statique des pages du jeu de démonstration fictif ; il ne contient aucune donnée réelle et n'enregistre que les observations de revue |
 
 ## À traiter avant toute donnée réelle (préparation à la production, avec la DSI)
 

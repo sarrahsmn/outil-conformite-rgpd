@@ -38,6 +38,7 @@ class Parametres:
     port: int
     max_upload_octets: int
     session_minutes: int
+    connexion_auto: bool = False  # mode démo local uniquement (voir charger_parametres)
 
     @property
     def base_donnees(self) -> Path:
@@ -71,13 +72,19 @@ def charger_parametres() -> Parametres:
     base = Path(os.environ.get("APP_INSTANCE_DIR", RACINE / "instance" / env))
     base.mkdir(parents=True, exist_ok=True)
     (base / "fichiers").mkdir(exist_ok=True)
+    host = os.environ.get("APP_HOST", "127.0.0.1")
+    # Connexion automatique au compte « demo » : seulement en environnement demo, sur le poste local.
+    # Impossible en dev, test ou prod, et impossible si l'application écoute sur le réseau.
+    connexion_auto = (os.environ.get("APP_CONNEXION_AUTO") == "1" and env == "demo"
+                      and host in ("127.0.0.1", "localhost", "::1"))
     return Parametres(
         env=env,
         instance_dir=base,
-        host=os.environ.get("APP_HOST", "127.0.0.1"),
+        host=host,
         port=int(os.environ.get("APP_PORT", "8000")),
         max_upload_octets=int(os.environ.get("MAX_UPLOAD_MB", "20")) * 1024 * 1024,
         session_minutes=int(os.environ.get("SESSION_MINUTES", "120")),
+        connexion_auto=connexion_auto,
     )
 
 

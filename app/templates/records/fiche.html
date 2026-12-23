@@ -32,29 +32,43 @@
     <dl class="valeurs">
       <dt>Statut</dt><dd>{{ statut or 'Non renseigné' }}</dd>
       <dt>Responsable</dt><dd>{{ responsable or 'Non renseigné' }}</dd>
-      <dt>Complétude</dt><dd>{{ compte.renseigne }} renseigné(s) · <span class="{{ 'manque' if compte.manquant }}">{{ compte.manquant }} à compléter</span> · {{ compte.non_applicable }} non applicable(s) sur {{ compte.total }}</dd>
       {% if obj.etat_validation == 'valide' %}<dt>Validée par</dt><dd>{{ valide_par }} le {{ obj.valide_le|date }}</dd>{% endif %}
       <dt>Créé le</dt><dd>{{ obj.cree_le|date }} par {{ nom(obj.cree_par) }}</dd>
       <dt>Modifié le</dt><dd>{{ obj.modifie_le|date }} par {{ nom(obj.modifie_par) }}</dd>
     </dl>
   </div>
 
-  <div class="carte">
-    <h2>Informations</h2>
-    {% if modele and modele.etat == 'brouillon_a_valider' %}<p class="discret">Modèle « {{ modele.intitule }} » v{{ modele.version }} : brouillon à valider par le DPO.</p>{% endif %}
-    {% for f in champs %}
-    <div class="champ-form">
-      <div><strong>{{ f.d.libelle }}</strong> {{ m.pastille_statut_champ(f.c.statut) }}{% if f.d.reference %} <span class="ref">{{ f.d.reference }}</span>{% endif %}</div>
-      <div class="{{ 'vide' if f.c.statut != 'renseigne' }}">
-        {% if f.ids %}{% for i in f.ids %}<a href="/recherche?q={{ i }}">{{ resoudre(i) }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
-        {% else %}{{ f.texte|nl2br }}{% endif %}
-      </div>
-      {% if f.sources %}<div class="sources">Sources :
-        {% for s in f.sources %}{% if s.doc %}<a href="/documents/{{ s.doc.id }}">{{ s.doc.titre }}</a>{% elif s.s.type == 'document' %}{{ s.s.ref_id }} (document introuvable){% elif s.s.type == 'element' %}{% if s.elt %}<a href="/elements/{{ s.elt.type }}/{{ s.elt.id }}">{{ s.elt.intitule }} ({{ s.elt.id }})</a>{% else %}élément {{ s.s.ref_id }}{% endif %}{% if s.s.extrait %} : {{ s.s.extrait }}{% endif %}{% else %}saisie directe : « {{ s.s.extrait }} »{% endif %}{% if s.s.localisation %} – {{ s.s.localisation }}{% endif %}{% if not loop.last %} ; {% endif %}{% endfor %}
-      </div>{% endif %}
-    </div>
-    {% else %}<p class="vide">Aucun champ défini dans le modèle.</p>{% endfor %}
+  {% if compte.total %}{% set faits = compte.renseigne + compte.non_applicable %}
+  <div class="carte progression-carte">
+    <div class="progression-texte"><strong>{{ faits }} sur {{ compte.total }}</strong> informations renseignées{% if compte.non_applicable %} (dont {{ compte.non_applicable }} non applicable{{ 's' if compte.non_applicable > 1 }}){% endif %}{% if compte.manquant %} · {{ compte.manquant }} à compléter{% endif %}</div>
+    <div class="progression"><span style="width: {{ (100 * faits / compte.total)|round|int }}%"></span></div>
+    {% if peut_ecrire and not obj.archive %}<p class="discret">Cliquez sur « Compléter » ou « Modifier » à côté d'un champ pour le saisir ici même. Une information non saisie n'est pas un défaut de conformité.</p>{% endif %}
   </div>
+  {% endif %}
+  {% if modele and modele.etat == 'brouillon_a_valider' %}<p class="discret">Modèle « {{ modele.intitule }} » v{{ modele.version }} : brouillon à valider par le DPO.</p>{% endif %}
+  {% for sec in sections %}
+  <div class="carte section-fiche">
+    <h2>{{ sec.titre }} <span class="discret">{{ sec.renseignes }}/{{ sec.total }}</span></h2>
+    {% for f in sec.champs %}{% set d = f.d %}{% set c = f.c %}{% set k = d.cle %}
+    <div class="champ-lecture" id="champ-{{ k }}">
+      <div class="champ-entete"><strong>{{ d.libelle }}</strong>{% if c.statut != 'renseigne' %} {{ m.pastille_statut_champ(c.statut) }}{% endif %}{% if d.reference %} <span class="ref">{{ d.reference }}</span>{% endif %}
+        {% if peut_ecrire and not obj.archive %}<button type="button" class="bouton secondaire petit pas-imprimer" data-basculer="saisie-{{ k }}">{{ 'Compléter' if c.statut == 'manquant' else 'Modifier' }}</button>{% endif %}</div>
+      {% if c.statut == 'renseigne' %}<div class="valeur-champ">{% if f.ids %}{% for i in f.ids %}<a href="/elements/{{ d.lien_type }}/{{ i }}">{{ resoudre(i) }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}{{ f.texte|nl2br }}{% endif %}</div>
+      {% elif c.statut == 'non_applicable' %}<div class="valeur-champ discret">Non applicable : {{ c.justification }}</div>{% endif %}
+      {% if f.sources %}<div class="sources">Source{{ 's' if f.sources|length > 1 }} :
+        {% for s in f.sources %}{% if s.doc %}<a href="/documents/{{ s.doc.id }}">{{ s.doc.titre }}</a>{% elif s.s.type == 'document' %}{{ s.s.ref_id }} (document introuvable){% elif s.s.type == 'element' %}{% if s.elt %}<a href="/elements/{{ s.elt.type }}/{{ s.elt.id }}">{{ s.elt.intitule }}</a>{% else %}élément {{ s.s.ref_id }}{% endif %}{% if s.s.extrait %} : {{ s.s.extrait }}{% endif %}{% else %}{{ s.s.extrait }}{% endif %}{% if s.s.localisation %} – {{ s.s.localisation }}{% endif %}{% if not loop.last %} ; {% endif %}{% endfor %}
+      </div>{% endif %}
+      {% if peut_ecrire and not obj.archive %}
+      <form method="post" action="/elements/{{ t.code }}/{{ obj.id }}/champ/{{ k }}" class="formulaire saisie-sur-place" id="saisie-{{ k }}" hidden>
+        <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="revision" value="{{ obj.revision }}">
+        {% if d.aide %}<div class="aide">{{ d.aide }}</div>{% endif %}
+        {% include "records/_champ_saisie.html" %}
+        <div class="actions-form"><button class="bouton">Enregistrer</button><button type="button" class="bouton secondaire" data-basculer="saisie-{{ k }}">Annuler</button></div>
+      </form>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}<div class="carte"><p class="vide">Aucun champ défini dans le modèle.</p></div>{% endfor %}
 
   {% if t.lignes %}
   <div class="carte">

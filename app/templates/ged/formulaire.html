@@ -22,7 +22,7 @@
     <label>Confidentialité<select name="confidentialite">{% for k, lib in CONFIDENTIALITE.items() %}<option value="{{ k }}" {{ 'selected' if doc and doc.confidentialite == k }}>{{ lib }}</option>{% endfor %}</select></label>
     <label>Personnes autorisées<select name="acces_ids" multiple size="3">{% for p in utilisateurs %}<option value="{{ p.id }}" {{ 'selected' if doc and p.id in doc.acces_ids }}>{{ p.nom_affiche }}</option>{% endfor %}</select></label>
   </div>
-  <label>Services concernés<select name="service_ids" multiple size="3">{% for e in services %}<option value="{{ e.id }}" {{ 'selected' if doc and e.id in doc.service_ids }}>{{ e.libelle }}</option>{% else %}<option disabled>Référentiel « Services » vide</option>{% endfor %}</select></label>
+  <label>Services concernés<select name="service_ids" multiple size="3">{% for e in services %}<option value="{{ e.id }}" {{ 'selected' if doc and e.id in doc.service_ids }}>{{ e.libelle }}</option>{% else %}<option disabled>Liste « Services » vide</option>{% endfor %}</select></label>
   <label>Source (origine du document)<input type="text" name="source" value="{{ doc.source if doc and doc.source else '' }}"></label>
   <label>URL source<input type="text" name="source_url" value="{{ doc.source_url if doc and doc.source_url else '' }}" placeholder="https://…"></label>
   <label>Mots-clés (séparés par des virgules)<input type="text" name="mots_cles" value="{{ (doc.mots_cles|join(', ')) if doc else '' }}"></label>

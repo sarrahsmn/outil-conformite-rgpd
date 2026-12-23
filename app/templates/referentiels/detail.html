@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block titre %}{{ r.libelle }}{% endblock %}
-{% block fil %}<a href="/referentiels">Référentiels</a> › {{ r.libelle }}{% endblock %}
+{% block fil %}<a href="/referentiels">Listes de valeurs</a> › {{ r.libelle }}{% endblock %}
 {% block contenu %}
 <div class="entete-page"><div><h1>{{ r.libelle }}</h1><div class="sous-titre">{{ r.description or '' }}</div></div>
 <div class="actions">{% if peut_ecrire %}<button type="button" class="bouton" data-basculer="ajout-entree">+ Ajouter une entrée</button>{% endif %}

@@ -1,0 +1,32 @@
+{# Saisie d'un champ : valeur, « non applicable » et sources. Variables : f, d, c, k, documents. #}
+    {% set v = c.valeur %}
+    {% if d.type == 'texte_long' %}<textarea id="v__{{ k }}" name="v__{{ k }}" rows="3">{{ v or '' }}</textarea>
+    {% elif d.type == 'texte_court' %}<input type="text" id="v__{{ k }}" name="v__{{ k }}" value="{{ v or '' }}">
+    {% elif d.type == 'date' %}<input type="date" id="v__{{ k }}" name="v__{{ k }}" value="{{ v or '' }}">
+    {% elif d.type == 'nombre' %}<input type="text" inputmode="decimal" id="v__{{ k }}" name="v__{{ k }}" value="{{ v if v is not none else '' }}">
+    {% elif d.type == 'booleen' %}<select id="v__{{ k }}" name="v__{{ k }}"><option value="">— Non renseigné —</option><option value="oui" {{ 'selected' if v == true }}>Oui</option><option value="non" {{ 'selected' if v == false }}>Non</option></select>
+    {% elif d.type in ('liste', 'referentiel') %}<select id="v__{{ k }}" name="v__{{ k }}"><option value="">— Non renseigné —</option>{% for oid, olib in f.options %}<option value="{{ oid }}" {{ 'selected' if oid == v }}>{{ olib }}</option>{% endfor %}</select>
+      {% if d.type == 'referentiel' and not f.options %}<div class="aide">La liste « {{ d.referentiel }} » est vide : complétez-la dans <a href="/referentiels/{{ d.referentiel }}">Listes de valeurs</a>.</div>{% endif %}
+    {% elif d.type in ('liste_multiple', 'referentiel_multiple', 'lien') %}
+      {% if f.options %}
+      <div class="choix-multiples" id="v__{{ k }}">
+        {% if f.options|length > 8 %}<input type="search" class="filtre-choix" placeholder="Taper quelques mots pour filtrer…" aria-label="Filtrer les choix">{% endif %}
+        <div class="choix-liste">{% for oid, olib in f.options %}<label><input type="checkbox" name="v__{{ k }}" value="{{ oid }}" {{ 'checked' if v and oid in v }}> {{ olib }}</label>{% endfor %}</div>
+      </div>
+      {% else %}<div class="aide">Aucun choix disponible{% if d.referentiel %} : la liste « {{ d.referentiel }} » est vide (<a href="/referentiels/{{ d.referentiel }}">la compléter</a>){% elif d.type == 'lien' %} : aucun élément de ce type pour l'instant{% endif %}.</div>{% endif %}
+    {% else %}<input type="text" id="v__{{ k }}" name="v__{{ k }}" value="{{ v or '' }}">{% endif %}
+
+    <label class="discret"><input type="checkbox" name="na__{{ k }}" value="1" data-na="na-{{ k }}" {{ 'checked' if c.statut == 'non_applicable' }}> Non applicable</label>
+    <div id="na-{{ k }}" {{ 'hidden' if c.statut != 'non_applicable' }}><input type="text" name="just__{{ k }}" value="{{ c.justification or '' }}" placeholder="Justification (obligatoire)"></div>
+
+    <details class="sources-saisie"><summary>Sources ({{ f.sources|length }}) : ajouter ou retirer</summary>
+      {% for s in f.sources %}
+        <div class="sources"><label><input type="checkbox" name="suppr_src__{{ k }}__{{ loop.index0 }}" value="1"> retirer</label>
+          {% if s.doc %}{{ s.doc.titre }}{% elif s.s.type == 'document' %}{{ s.s.ref_id }}{% else %}« {{ s.s.extrait }} »{% endif %}{% if s.s.localisation %} – {{ s.s.localisation }}{% endif %}</div>
+      {% endfor %}
+      <div class="grille grille-3">
+        <select name="src_doc__{{ k }}"><option value="">— Document de la GED —</option>{% for doc in documents %}<option value="{{ doc.id }}">{{ doc.titre }} ({{ doc.id }})</option>{% endfor %}</select>
+        <input type="text" name="src_loc__{{ k }}" placeholder="Localisation (page, article…)">
+        <input type="text" name="src_ext__{{ k }}" placeholder="ou origine saisie directement (ex. entretien du 12/03)">
+      </div>
+    </details>
